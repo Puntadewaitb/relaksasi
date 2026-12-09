@@ -85,6 +85,12 @@ Pesanan **Batal** otomatis membebaskan slot jadwal dan kuota voucher.
 ### Tab `Libur`
 Blokir jadwal: isi `tanggal`. Kosongkan `jam_mulai`/`jam_selesai` untuk libur seharian, atau isi (mis. `12:00`–`15:00`) untuk blok sebagian.
 
+### Tab `Testimoni`
+Ulasan yang tampil di bagian **Kata Pelanggan**. Isi dengan ulasan **asli** (salin dari Google Maps atau izin dari pelanggan):
+`tanggal` (YYYY-MM-DD) · `nama` (nama tampilan, mis. "Andi P.") · `rating` (1–5) · `isi` · `sumber` (mis. Google Maps) · `tampil` (TRUE/FALSE) · `urutan`.
+Jangan taruh nomor HP/alamat pelanggan di tab ini, karena isinya dikirim ke web publik. Maksimal 12 testimoni tampil.
+Rating & jumlah ulasan Google di badge diatur lewat `google_rating` dan `google_jumlah_ulasan` di tab Pengaturan (update manual).
+
 ### Tab `Pengaturan`
 Jam buka/tutup, interval slot, jeda perjalanan antar pesanan, batas booking ke depan, daftar wilayah, batas booking per nomor WA per hari, dan `email_notifikasi` (isi email untuk dapat notifikasi setiap ada pesanan baru).
 

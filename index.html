@@ -7,7 +7,7 @@
   <meta name="description" content="Pijat relaksasi & refleksi homecare untuk pria, terapis datang ke rumah. Melayani Depok, Citayam & sekitarnya. Booking online atau via WhatsApp.">
   <meta name="theme-color" content="#0b2d6b">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'self'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; frame-src https://www.google.com; form-action 'none'; base-uri 'self'; object-src 'none'">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Pijat Relaksasi untuk Pria — Homecare Depok & Citayam">
@@ -33,6 +33,8 @@
       <a href="#paket">Paket</a>
       <a href="#manfaat">Manfaat</a>
       <a href="#rincian">Rincian</a>
+      <a href="#ulasan">Ulasan</a>
+      <a href="#lokasi">Lokasi</a>
       <a href="#faq">FAQ</a>
     </nav>
     <a href="#booking" class="btn btn-primary btn-sm">Booking</a>
@@ -55,6 +57,7 @@
           <li>Terapis datang ke rumah</li>
           <li>Depok – Citayam &amp; sekitarnya</li>
           <li>Mulai <strong id="heroMulai">Rp90.000</strong></li>
+          <li class="js-rating-li">★ <strong class="js-rating">5,0</strong> di Google (<span class="js-rating-count">25</span> ulasan)</li>
         </ul>
         <div class="hero-cta">
           <a href="#booking" class="btn btn-primary">Booking Sekarang</a>
@@ -189,15 +192,44 @@
     </div>
   </section>
 
-  <!-- AREA & FAQ -->
-  <section id="faq" class="section">
-    <div class="container faq-grid">
+  <!-- ULASAN -->
+  <section id="ulasan" class="section">
+    <div class="container">
+      <h2 class="section-title">Kata Pelanggan</h2>
+      <a class="rating-badge js-maps-link" href="#" target="_blank" rel="noopener">
+        <span class="rating-g" aria-hidden="true">G</span>
+        <span class="rating-num js-rating">5,0</span>
+        <span class="stars js-stars" aria-hidden="true">★★★★★</span>
+        <span class="rating-count"><span class="js-rating-count">25</span> ulasan di Google Maps</span>
+      </a>
+      <div class="testi-grid" id="testiGrid"></div>
+      <div class="testi-cta">
+        <a class="btn btn-ghost js-maps-link" href="#" target="_blank" rel="noopener">Baca semua ulasan</a>
+        <a class="btn btn-primary js-maps-link" href="#" target="_blank" rel="noopener">Tulis ulasan di Google</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOKASI -->
+  <section id="lokasi" class="section section-soft">
+    <div class="container lokasi-grid">
       <div class="area-card">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 1 7 7c0 5.2-7 13-7 13S5 14.2 5 9a7 7 0 0 1 7-7Zm0 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z" fill="currentColor"/></svg>
         <h3>Area Layanan</h3>
-        <p>Melayani wilayah <strong>Depok – Citayam &amp; sekitarnya</strong>. Di luar area? Tanyakan dulu lewat WhatsApp.</p>
+        <p>Homecare: terapis yang datang ke rumahmu. Melayani wilayah <strong>Depok – Citayam &amp; sekitarnya</strong>. Di luar area? Tanyakan dulu lewat WhatsApp.</p>
         <p class="area-list" id="areaList"></p>
+        <p class="area-addr"><strong class="js-maps-name"></strong><br><span class="js-maps-address"></span></p>
+        <a class="btn btn-light js-maps-link" href="#" target="_blank" rel="noopener">Buka di Google Maps</a>
       </div>
+      <div class="map-wrap">
+        <iframe id="mapFrame" title="Peta lokasi" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="section">
+    <div class="container faq-wrap">
       <div class="faq">
         <h2 class="section-title left">Pertanyaan Umum</h2>
         <details><summary>Perlu siapkan apa di rumah?</summary><p>Cukup ruangan yang nyaman dan kasur/matras. Terapis membawa minyak pijat, handuk, dan perlengkapan lain.</p></details>

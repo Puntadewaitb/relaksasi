@@ -10,6 +10,7 @@
     harga: FB.harga,
     promo: FB.promo,
     pengaturan: FB.pengaturan,
+    testimoni: FB.testimoni || [],
     online: false,
     today: jakartaToday(),
     voucherPromo: null,
@@ -199,6 +200,46 @@
     var old = table.querySelector('tfoot'); if (old) table.removeChild(old);
     table.appendChild(h('tfoot', null, h('tr', null,
       h('td', { text: 'Total' }), h('td', { text: t1 + ' menit' }), h('td', { text: t2 + ' menit' }), h('td', { text: rp(th) }))));
+  }
+
+  // ---------------------------------------------------------------- render: maps & ulasan
+  function renderMaps() {
+    document.querySelectorAll('.js-maps-link').forEach(function (el) { el.href = CFG.MAPS_URL; });
+    document.querySelectorAll('.js-maps-name').forEach(function (el) { el.textContent = CFG.MAPS_NAME || ''; });
+    document.querySelectorAll('.js-maps-address').forEach(function (el) { el.textContent = CFG.MAPS_ADDRESS || ''; });
+    var frame = $('mapFrame');
+    if (CFG.MAPS_EMBED && frame.getAttribute('src') !== CFG.MAPS_EMBED) frame.src = CFG.MAPS_EMBED;
+  }
+
+  function renderRating() {
+    var r = Number(state.pengaturan.google_rating) || 0, n = Number(state.pengaturan.google_jumlah_ulasan) || 0;
+    var show = r > 0 && n > 0;
+    document.querySelectorAll('.js-rating').forEach(function (el) { el.textContent = r.toFixed(1).replace('.', ','); });
+    document.querySelectorAll('.js-rating-count').forEach(function (el) { el.textContent = n; });
+    document.querySelectorAll('.js-stars').forEach(function (el) { el.textContent = stars(r); });
+    document.querySelectorAll('.js-rating-li, .rating-badge').forEach(function (el) { el.hidden = !show; });
+  }
+
+  function stars(r) {
+    var full = Math.round(r);
+    return '★★★★★'.slice(0, full) + '☆☆☆☆☆'.slice(0, 5 - full);
+  }
+
+  function renderTestimoni() {
+    var grid = clear($('testiGrid'));
+    if (!state.testimoni.length) {
+      grid.appendChild(h('p', { class: 'testi-empty', text: 'Lihat pengalaman pelanggan kami langsung di Google Maps.' }));
+      return;
+    }
+    state.testimoni.forEach(function (t) {
+      grid.appendChild(h('figure', { class: 'testi-card' },
+        h('span', { class: 'stars', 'aria-label': t.rating + ' dari 5 bintang', text: stars(t.rating) }),
+        h('blockquote', { text: '“' + t.isi + '”' }),
+        h('figcaption', { class: 'testi-head' },
+          h('span', { class: 'testi-avatar', 'aria-hidden': 'true', text: (t.nama || 'P').trim().charAt(0).toUpperCase() }),
+          h('span', null, h('b', { text: t.nama }), h('small', { text: [t.sumber, t.tanggal ? fmtDate(t.tanggal, { weekday: undefined, day: undefined, month: 'long' }) : ''].filter(Boolean).join(' · ') })))
+      ));
+    });
   }
 
   // ---------------------------------------------------------------- render: form
@@ -459,6 +500,9 @@
     renderHero();
     renderPaketCards();
     renderRincian();
+    renderMaps();
+    renderRating();
+    renderTestimoni();
     renderPaketRadios();
     renderWilayah();
     setupDateInput();
@@ -475,6 +519,7 @@
       if (!res || !res.ok || !Array.isArray(res.harga) || !res.harga.length) throw new Error('config invalid');
       state.harga = res.harga;
       state.promo = res.promo || [];
+      state.testimoni = Array.isArray(res.testimoni) ? res.testimoni : [];
       state.pengaturan = Object.assign({}, FB.pengaturan, res.pengaturan || {});
       state.today = res.today || state.today;
       state.online = true;

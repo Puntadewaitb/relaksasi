@@ -17,6 +17,7 @@ window.FALLBACK_DATA = {
     { id: 'DES-P1', nama: 'Promo 8–12 Des', mulai: '2026-12-08', selesai: '2026-12-12', berlaku_untuk: ['PAKET1'], tipe: 'harga_tetap', nilai: 90000 },
     { id: 'DES-P2', nama: 'Promo 8–12 Des', mulai: '2026-12-08', selesai: '2026-12-12', berlaku_untuk: ['PAKET2'], tipe: 'harga_tetap', nilai: 150000 },
   ],
+  testimoni: [],
   pengaturan: {
     jam_buka: '09:00',
     jam_tutup: '21:00',
@@ -24,6 +25,8 @@ window.FALLBACK_DATA = {
     jeda_perjalanan_menit: 30,
     minimal_pesan_sebelum_menit: 120,
     maks_hari_ke_depan: 30,
+    google_rating: 5,
+    google_jumlah_ulasan: 25,
     wilayah: ['Depok', 'Citayam', 'Bojonggede', 'Sawangan', 'Cilodong', 'Cinere', 'Lainnya (sekitar)'],
   },
 };

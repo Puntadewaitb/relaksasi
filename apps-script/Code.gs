@@ -22,6 +22,7 @@ const SHEETS = {
   HARGA: 'Harga',
   LIBUR: 'Libur',
   PENGATURAN: 'Pengaturan',
+  TESTIMONI: 'Testimoni',
 };
 
 const HEADERS = {
@@ -32,6 +33,7 @@ const HEADERS = {
   Harga: ['kode', 'nama', 'jenis', 'harga_normal', 'durasi_menit', 'menit_paket1', 'menit_paket2', 'keterangan', 'urutan', 'aktif'],
   Libur: ['tanggal', 'jam_mulai', 'jam_selesai', 'keterangan'],
   Pengaturan: ['kunci', 'nilai', 'keterangan'],
+  Testimoni: ['tanggal', 'nama', 'rating', 'isi', 'sumber', 'tampil', 'urutan'],
 };
 
 const DEFAULTS = {
@@ -50,6 +52,7 @@ const DEFAULTS = {
     ['KAKI_TANGAN', 'Pijat Kaki + Tangan', 'item', 50000, 30, 15, 30, '', 5, true],
   ],
   Libur: [],
+  Testimoni: [], // isi dengan ulasan ASLI (salin dari Google Maps / chat pelanggan)
   Pengaturan: [
     ['jam_buka', '09:00', 'Jam layanan mulai (HH:MM)'],
     ['jam_tutup', '21:00', 'Sesi harus selesai sebelum/tepat jam ini'],
@@ -61,6 +64,8 @@ const DEFAULTS = {
     ['batas_booking_per_wa_per_hari', 3, 'Anti-spam per nomor WA'],
     ['email_notifikasi', '', 'Isi email untuk notifikasi pesanan baru (kosongkan bila tidak perlu)'],
     ['nama_brand', 'Relaksasi Homecare', ''],
+    ['google_rating', 5, 'Rating di Google Maps (update manual)'],
+    ['google_jumlah_ulasan', 25, 'Jumlah ulasan di Google Maps (update manual)'],
   ],
 };
 
@@ -87,7 +92,7 @@ function setup() {
         .setFontWeight('bold').setBackground('#0b2d6b').setFontColor('#ffffff');
       sh.setFrozenRows(1);
       // Kolom tanggal/jam disimpan sebagai teks agar tidak dikonversi otomatis oleh Sheets.
-      const textCols = { Pesanan: ['tanggal', 'jam', 'whatsapp'], Promo: ['mulai', 'selesai', 'kode_voucher'], Libur: ['tanggal', 'jam_mulai', 'jam_selesai'], Pengaturan: ['nilai'] }[name] || [];
+      const textCols = { Pesanan: ['tanggal', 'jam', 'whatsapp'], Promo: ['mulai', 'selesai', 'kode_voucher'], Libur: ['tanggal', 'jam_mulai', 'jam_selesai'], Pengaturan: ['nilai'], Testimoni: ['tanggal'] }[name] || [];
       textCols.forEach(function (col) {
         const idx = HEADERS[name].indexOf(col) + 1;
         sh.getRange(1, idx, sh.getMaxRows(), 1).setNumberFormat('@');
@@ -168,6 +173,7 @@ function apiConfig() {
     today: today,
     harga: readHarga(),
     promo: promos,
+    testimoni: readTestimoni(),
     pengaturan: publicPengaturan(set),
   };
 }
@@ -475,6 +481,24 @@ function readLibur() {
     .filter(function (r) { return r.tanggal; });
 }
 
+/** Testimoni yang ditandai tampil=TRUE (maks 12). Hanya nama tampilan + isi; jangan simpan no. HP / alamat di tab ini. */
+function readTestimoni() {
+  return sheetObjects(SHEETS.TESTIMONI)
+    .filter(function (r) { return r.isi && toBool(r.tampil === '' ? true : r.tampil); })
+    .map(function (r) {
+      return {
+        tanggal: toDateStr(r.tanggal),
+        nama: cleanText(r.nama, 40) || 'Pelanggan',
+        rating: Math.min(5, Math.max(1, Math.round(toNum(r.rating) || 5))),
+        isi: cleanText(r.isi, 500),
+        sumber: cleanText(r.sumber, 30),
+        urutan: toNum(r.urutan) || 999,
+      };
+    })
+    .sort(function (a, b) { return a.urutan - b.urutan || (a.tanggal < b.tanggal ? 1 : -1); })
+    .slice(0, 12);
+}
+
 function readPengaturan() {
   const raw = {};
   DEFAULTS.Pengaturan.forEach(function (r) { raw[r[0]] = r[1]; });
@@ -490,6 +514,8 @@ function readPengaturan() {
     batas_booking_per_wa_per_hari: Math.max(1, toNum(raw.batas_booking_per_wa_per_hari) || 3),
     email_notifikasi: String(raw.email_notifikasi || '').trim(),
     nama_brand: String(raw.nama_brand || 'Relaksasi Homecare').trim(),
+    google_rating: Math.min(5, Math.max(0, toNum(raw.google_rating))),
+    google_jumlah_ulasan: Math.max(0, toNum(raw.google_jumlah_ulasan)),
   };
 }
 
@@ -502,6 +528,8 @@ function publicPengaturan(set) {
     minimal_pesan_sebelum_menit: set.minimal_pesan_sebelum_menit,
     maks_hari_ke_depan: set.maks_hari_ke_depan,
     wilayah: set.wilayah,
+    google_rating: set.google_rating,
+    google_jumlah_ulasan: set.google_jumlah_ulasan,
   };
 }
 
