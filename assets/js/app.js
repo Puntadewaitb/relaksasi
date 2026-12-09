@@ -232,13 +232,28 @@
       return;
     }
     state.testimoni.forEach(function (t) {
+      var quote = h('blockquote', { class: 'clamp', text: '“' + t.isi + '”' });
+      var more = h('button', { type: 'button', class: 'testi-more', text: 'Selengkapnya', hidden: true, onclick: function () {
+        var open = quote.classList.toggle('clamp');
+        more.textContent = open ? 'Selengkapnya' : 'Tutup';
+      } });
       grid.appendChild(h('figure', { class: 'testi-card' },
         h('span', { class: 'stars', 'aria-label': t.rating + ' dari 5 bintang', text: stars(t.rating) }),
-        h('blockquote', { text: '“' + t.isi + '”' }),
+        quote,
+        more,
         h('figcaption', { class: 'testi-head' },
           h('span', { class: 'testi-avatar', 'aria-hidden': 'true', text: (t.nama || 'P').trim().charAt(0).toUpperCase() }),
           h('span', null, h('b', { text: t.nama }), h('small', { text: [t.sumber, t.tanggal ? fmtDate(t.tanggal, { weekday: undefined, day: undefined, month: 'long' }) : ''].filter(Boolean).join(' · ') })))
       ));
+    });
+    requestAnimationFrame(markOverflow);
+  }
+
+  /** Tampilkan tombol "Selengkapnya" hanya untuk ulasan yang benar-benar terpotong. */
+  function markOverflow() {
+    document.querySelectorAll('.testi-card').forEach(function (card) {
+      var q = card.querySelector('blockquote'), btn = card.querySelector('.testi-more');
+      if (q.classList.contains('clamp')) btn.hidden = q.scrollHeight <= q.clientHeight + 2;
     });
   }
 
@@ -545,6 +560,7 @@
     $('successModal').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('successModal').hidden = true; });
     setInterval(renderCountdown, 60000);
+    window.addEventListener('resize', function () { clearTimeout(window.__rz); window.__rz = setTimeout(markOverflow, 150); });
     loadRemote();
   });
 })();
