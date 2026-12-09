@@ -1,0 +1,505 @@
+(function () {
+  'use strict';
+
+  var CFG = window.APP_CONFIG || {};
+  var FB = window.FALLBACK_DATA;
+  var P = window.Pricing;
+  var TZ = 'Asia/Jakarta';
+
+  var state = {
+    harga: FB.harga,
+    promo: FB.promo,
+    pengaturan: FB.pengaturan,
+    online: false,
+    today: jakartaToday(),
+    voucherPromo: null,
+    busyCache: {},
+    busy: [],
+    slotsLoading: false,
+  };
+
+  // ---------------------------------------------------------------- helpers
+  function $(id) { return document.getElementById(id); }
+
+  /** Pembuat elemen DOM aman (tanpa innerHTML) — data dari Sheet selalu dirender sebagai teks. */
+  function h(tag, props) {
+    var el = document.createElement(tag);
+    if (props) Object.keys(props).forEach(function (k) {
+      var v = props[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.indexOf('on') === 0) el.addEventListener(k.slice(2), v);
+      else if (k in el && k !== 'list') el[k] = v;
+      else el.setAttribute(k, v === true ? '' : v);
+    });
+    for (var i = 2; i < arguments.length; i++) append(el, arguments[i]);
+    return el;
+  }
+  function append(el, c) {
+    if (c === null || c === undefined || c === false) return;
+    if (Array.isArray(c)) c.forEach(function (x) { append(el, x); });
+    else el.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+  }
+  function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); return el; }
+
+  function jakartaParts() {
+    var parts = {};
+    new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date()).forEach(function (p) { parts[p.type] = p.value; });
+    return parts;
+  }
+  function jakartaToday() { var p = jakartaParts(); return p.year + '-' + p.month + '-' + p.day; }
+  function jakartaNowMin() { var p = jakartaParts(); return Number(p.hour) * 60 + Number(p.minute); }
+  function toMin(hhmm) { var a = String(hhmm).split(':'); return Number(a[0]) * 60 + Number(a[1]); }
+  function fromMin(m) { return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
+  function addDays(s, n) { var d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function fmtDate(s, opts) {
+    if (!s) return '';
+    return new Intl.DateTimeFormat('id-ID', Object.assign({ timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }, opts || {}))
+      .format(new Date(s + 'T00:00:00Z'));
+  }
+  function fmtShort(s) { return fmtDate(s, { weekday: undefined, year: undefined, month: 'short' }); }
+  function rp(n) { return P.rupiah(n); }
+  function normWa(v) {
+    var d = String(v || '').replace(/\D/g, '');
+    if (d.indexOf('0') === 0) d = '62' + d.slice(1);
+    else if (d.indexOf('8') === 0) d = '62' + d;
+    return /^628\d{7,12}$/.test(d) ? d : '';
+  }
+  function waLink(text) {
+    return 'https://wa.me/' + CFG.WA_NUMBER + (text ? '?text=' + encodeURIComponent(text) : '');
+  }
+
+  // ---------------------------------------------------------------- API
+  function apiGet(params) {
+    var url = CFG.API_URL + '?' + new URLSearchParams(params).toString();
+    return withTimeout(fetch(url, { method: 'GET', redirect: 'follow', credentials: 'omit' })).then(parseJson);
+  }
+  function apiPost(body) {
+    // text/plain → "simple request", tidak memicu preflight CORS yang tidak didukung Apps Script.
+    return withTimeout(fetch(CFG.API_URL, {
+      method: 'POST', redirect: 'follow', credentials: 'omit',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body),
+    })).then(parseJson);
+  }
+  function withTimeout(promise) {
+    return Promise.race([promise, new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, CFG.API_TIMEOUT_MS || 8000); })]);
+  }
+  function parseJson(res) {
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+
+  // ---------------------------------------------------------------- data derivations
+  function hargaBy(kode) { return state.harga.filter(function (x) { return x.kode === kode; })[0]; }
+  function items() { return state.harga.filter(function (x) { return x.jenis === 'item'; }); }
+  function pakets() { return state.harga.filter(function (x) { return x.jenis === 'paket'; }); }
+  function autoPromos() {
+    return state.promo.filter(function (p) { return !p.voucher && P.promoActiveOn(p, state.today); });
+  }
+  function usablePromos() {
+    return autoPromos().concat(state.voucherPromo ? [state.voucherPromo] : []);
+  }
+  function calc(paket, itemCodes, promos) {
+    return P.hitungHarga(paket, itemCodes || [], state.harga, promos || usablePromos(), state.today);
+  }
+
+  // ---------------------------------------------------------------- render: static content
+  function renderBrand() {
+    document.querySelectorAll('.js-brand').forEach(function (el) { el.textContent = CFG.BRAND; });
+    document.querySelectorAll('.js-wa-link').forEach(function (el) { el.href = waLink('Halo, saya mau tanya soal pijat relaksasi 🙏'); });
+    document.querySelectorAll('.js-wa-display').forEach(function (el) { el.textContent = CFG.WA_DISPLAY; });
+    $('year').textContent = state.today.slice(0, 4);
+  }
+
+  function renderHero() {
+    var promos = autoPromos();
+    var pill = $('heroPromo');
+    if (promos.length) {
+      var names = promos.map(function (p) { return p.nama; }).filter(function (n, i, a) { return a.indexOf(n) === i; });
+      $('heroPromoText').textContent = names.join(' · ');
+      pill.hidden = false;
+    } else pill.hidden = true;
+
+    var min = Infinity;
+    pakets().forEach(function (p) { var c = calc(p.kode, [], promos); if (c.total < min) min = c.total; });
+    if (isFinite(min)) $('heroMulai').textContent = rp(min);
+    renderCountdown();
+  }
+
+  function renderCountdown() {
+    var el = $('heroCountdown');
+    var ends = autoPromos().filter(function (p) { return p.selesai; }).map(function (p) { return p.selesai; }).sort();
+    if (!ends.length) { el.hidden = true; return; }
+    var end = new Date(ends[0] + 'T23:59:59+07:00').getTime();
+    var diff = end - Date.now();
+    if (diff <= 0) { el.hidden = true; return; }
+    var d = Math.floor(diff / 864e5), hr = Math.floor(diff / 36e5) % 24, mn = Math.floor(diff / 6e4) % 60;
+    el.textContent = '⏰ Promo berakhir ' + (d > 0 ? 'dalam ' + d + ' hari ' + hr + ' jam' : 'hari ini — ' + hr + ' jam ' + mn + ' menit lagi') +
+      ' (s.d. ' + fmtShort(ends[0]) + ')';
+    el.hidden = false;
+  }
+
+  var clockIcon = function () {
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+    var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('fill', 'currentColor');
+    p.setAttribute('d', 'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm1 3v5.4l3.5 2.1-1 1.7L11 13.6V7h2Z');
+    s.appendChild(p); return s;
+  };
+
+  function renderPaketCards() {
+    var grid = clear($('paketGrid'));
+    var promos = autoPromos();
+    pakets().forEach(function (p, idx) {
+      var c = calc(p.kode, [], promos);
+      var featured = idx === pakets().length - 1;
+      grid.appendChild(h('article', { class: 'paket-card' + (featured ? ' featured' : '') },
+        featured ? h('span', { class: 'paket-badge', text: 'LEBIH HEMAT' }) : null,
+        h('h3', null, clockIcon(), p.nama),
+        c.potongan ? h('p', { class: 'paket-normal' }, 'Harga normal ', h('s', { text: rp(c.normal) })) : h('p', { class: 'paket-normal', text: p.durasi_menit + ' menit' }),
+        h('div', { class: 'paket-price' + (c.potongan ? '' : ' plain'), text: rp(c.total) }),
+        c.promo ? h('p', { class: 'paket-promo-name', text: c.promo.nama + (c.promo.selesai ? ' · s.d. ' + fmtShort(c.promo.selesai) : '') }) : null,
+        p.keterangan ? h('p', { class: 'paket-desc' + (featured ? ' hl' : ''), text: p.keterangan }) : null,
+        h('button', { type: 'button', class: 'btn btn-primary', text: 'Pilih ' + p.nama, onclick: function () { choosePaket(p.kode); } })
+      ));
+    });
+
+    var its = items();
+    if (its.length) {
+      var minItem = Math.min.apply(null, its.map(function (i) { return i.harga_normal; }));
+      var customPromo = promos.filter(function (pr) { return P.promoApplies(pr, 'CUSTOM'); })[0];
+      grid.appendChild(h('article', { class: 'paket-card' },
+        h('h3', null, clockIcon(), 'Custom'),
+        h('p', { class: 'paket-normal', text: 'Pilih bagian sendiri' }),
+        h('div', { class: 'paket-price plain', text: 'Mulai ' + rp(minItem) }),
+        customPromo ? h('p', { class: 'paket-promo-name', text: customPromo.nama }) : null,
+        h('p', { class: 'paket-desc', text: 'Fokus ke bagian yang paling pegal' }),
+        h('button', { type: 'button', class: 'btn btn-ghost', text: 'Racik Sendiri', onclick: function () { choosePaket('CUSTOM'); } })
+      ));
+    }
+  }
+
+  function renderRincian() {
+    var body = clear($('rincianBody'));
+    var t1 = 0, t2 = 0, th = 0;
+    items().forEach(function (it, i) {
+      t1 += it.menit_paket1 || 0; t2 += it.menit_paket2 || 0; th += it.harga_normal;
+      body.appendChild(h('tr', null,
+        h('td', { text: (i + 1) + '. ' + it.nama }),
+        h('td', { text: it.menit_paket1 ? it.menit_paket1 + ' menit' : '–' }),
+        h('td', { text: it.menit_paket2 ? it.menit_paket2 + ' menit' : '–' }),
+        h('td', { text: rp(it.harga_normal) })
+      ));
+    });
+    var table = body.parentNode;
+    var old = table.querySelector('tfoot'); if (old) table.removeChild(old);
+    table.appendChild(h('tfoot', null, h('tr', null,
+      h('td', { text: 'Total' }), h('td', { text: t1 + ' menit' }), h('td', { text: t2 + ' menit' }), h('td', { text: rp(th) }))));
+  }
+
+  // ---------------------------------------------------------------- render: form
+  function renderPaketRadios() {
+    var wrap = clear($('paketRadios'));
+    var current = selectedPaket() || 'PAKET1';
+    var opts = pakets().map(function (p) { return { kode: p.kode, nama: p.nama, sub: p.durasi_menit + ' menit', c: calc(p.kode) }; });
+    if (items().length) opts.push({ kode: 'CUSTOM', nama: 'Custom', sub: 'Pilih bagian', c: null });
+    opts.forEach(function (o) {
+      wrap.appendChild(h('label', { class: 'radio-card' },
+        h('input', { type: 'radio', name: 'paket', value: o.kode, checked: o.kode === current, onchange: onPaketChange }),
+        h('span', null,
+          h('b', { text: o.nama }),
+          h('small', { text: o.sub }),
+          o.c ? h('small', { class: 'rc-price' }, o.c.potongan ? h('s', { class: 'muted', text: rp(o.c.normal) }) : null, o.c.potongan ? ' ' : null, rp(o.c.total)) : h('small', { class: 'rc-price', text: 'Harga satuan' })
+        )));
+    });
+
+    var list = clear($('customItemList'));
+    items().forEach(function (it) {
+      list.appendChild(h('label', null,
+        h('input', { type: 'checkbox', name: 'items', value: it.kode, onchange: onPaketChange }),
+        h('span', { text: it.nama + ' · ' + it.durasi_menit + ' mnt' }),
+        h('span', { class: 'ci-price', text: rp(it.harga_normal) })));
+    });
+    $('customItems').hidden = current !== 'CUSTOM';
+  }
+
+  function renderWilayah() {
+    var sel = $('wilayah'); var cur = sel.value;
+    clear(sel).appendChild(h('option', { value: '', text: 'Pilih wilayah' }));
+    state.pengaturan.wilayah.forEach(function (w) { sel.appendChild(h('option', { value: w, text: w, selected: w === cur })); });
+    $('areaList').textContent = 'Wilayah: ' + state.pengaturan.wilayah.join(', ');
+  }
+
+  function setupDateInput() {
+    var inp = $('tanggal');
+    inp.min = state.today;
+    inp.max = addDays(state.today, state.pengaturan.maks_hari_ke_depan);
+  }
+
+  function selectedPaket() { var r = document.querySelector('input[name=paket]:checked'); return r ? r.value : ''; }
+  function selectedItems() { return Array.prototype.map.call(document.querySelectorAll('input[name=items]:checked'), function (x) { return x.value; }); }
+  function currentCalc() { return calc(selectedPaket(), selectedItems()); }
+
+  function choosePaket(kode) {
+    var r = document.querySelector('input[name=paket][value="' + kode + '"]');
+    if (r) { r.checked = true; onPaketChange(); }
+    $('booking').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function onPaketChange() {
+    $('customItems').hidden = selectedPaket() !== 'CUSTOM';
+    renderSlots();
+    updateSummary();
+  }
+
+  // ---------------------------------------------------------------- slots
+  function onDateChange() {
+    var t = $('tanggal').value;
+    state.busy = [];
+    if (!t) { renderSlots(); return; }
+    if (!state.online) { renderSlots(); return; }
+    if (state.busyCache[t]) { state.busy = state.busyCache[t]; renderSlots(); return; }
+    state.slotsLoading = true; renderSlots();
+    apiGet({ action: 'slots', tanggal: t }).then(function (res) {
+      if (!res.ok) throw new Error(res.error);
+      state.busyCache[t] = res.busy || [];
+      if ($('tanggal').value === t) state.busy = state.busyCache[t];
+    }).catch(function () {
+      $('slotHint').textContent = 'Gagal cek jadwal terisi. Admin akan konfirmasi ketersediaan via WhatsApp.';
+    }).then(function () { state.slotsLoading = false; renderSlots(); });
+  }
+
+  function renderSlots() {
+    var sel = $('jam'); var prev = sel.value; var hint = $('slotHint');
+    var t = $('tanggal').value;
+    clear(sel);
+    if (!t) { sel.appendChild(h('option', { value: '', text: 'Pilih tanggal dulu' })); hint.textContent = ''; return; }
+    if (t < $('tanggal').min || t > $('tanggal').max) {
+      sel.appendChild(h('option', { value: '', text: 'Tanggal di luar rentang' })); return;
+    }
+    if (state.slotsLoading) { sel.appendChild(h('option', { value: '', text: 'Memuat jadwal…' })); return; }
+
+    var s = state.pengaturan;
+    var dur = currentCalc().durasi || 60;
+    var open = toMin(s.jam_buka), close = toMin(s.jam_tutup), step = s.interval_slot_menit;
+    var earliest = t === jakartaToday() ? jakartaNowMin() + s.minimal_pesan_sebelum_menit : -1;
+    var avail = 0, taken = 0;
+    sel.appendChild(h('option', { value: '', text: 'Pilih jam' }));
+    for (var m = open; m + dur <= close; m += step) {
+      if (m < earliest) continue;
+      var clash = state.busy.some(function (iv) { return m < iv[1] && m + dur > iv[0]; });
+      var label = fromMin(m) + ' – ' + fromMin(m + dur) + (clash ? ' (terisi)' : '');
+      sel.appendChild(h('option', { value: fromMin(m), text: label, disabled: clash, selected: !clash && fromMin(m) === prev }));
+      if (clash) taken++; else avail++;
+    }
+    if (!avail) {
+      clear(sel).appendChild(h('option', { value: '', text: 'Tidak ada slot tersedia' }));
+      hint.textContent = 'Slot di tanggal ini penuh / sudah lewat. Coba tanggal lain atau tanya via WhatsApp.';
+    } else {
+      hint.textContent = 'Durasi ' + dur + ' menit · jam layanan ' + s.jam_buka + '–' + s.jam_tutup + (state.online && taken ? ' · ' + taken + ' slot terisi' : '');
+    }
+    updateSummary();
+  }
+
+  // ---------------------------------------------------------------- voucher
+  function onVoucherApply() {
+    var code = $('voucher').value.trim().toUpperCase();
+    var msg = $('voucherMsg');
+    msg.className = 'hint';
+    state.voucherPromo = null;
+    if (!code) { msg.textContent = ''; updateSummary(); return; }
+    if (!/^[A-Z0-9_-]{3,30}$/.test(code)) { msg.className = 'hint err'; msg.textContent = 'Format kode tidak valid.'; updateSummary(); return; }
+    if (!state.online) {
+      msg.textContent = 'Kode akan dicek admin saat konfirmasi WhatsApp.';
+      updateSummary(); return;
+    }
+    var btn = $('voucherBtn'); btn.disabled = true; msg.textContent = 'Mengecek…';
+    apiGet({ action: 'voucher', kode: code }).then(function (res) {
+      if (!res.ok) throw new Error(res.error || 'Gagal cek voucher');
+      if (!res.valid) { msg.className = 'hint err'; msg.textContent = 'Kode voucher tidak valid atau sudah habis.'; return; }
+      state.voucherPromo = Object.assign({}, res.promo, { voucher: true });
+      msg.className = 'hint ok';
+      msg.textContent = 'Voucher "' + res.promo.nama + '" terpasang.';
+    }).catch(function (e) {
+      msg.className = 'hint err'; msg.textContent = e.message === 'timeout' ? 'Server lambat, coba lagi.' : e.message;
+    }).then(function () { btn.disabled = false; updateSummary(); });
+  }
+
+  // ---------------------------------------------------------------- summary
+  function updateSummary() {
+    var dl = clear($('summary'));
+    var c = currentCalc();
+    function row(k, v, cls) { dl.appendChild(h('dt', { text: k, class: cls })); dl.appendChild(h('dd', { text: v, class: cls })); }
+    row('Paket', c.paketNama || '-');
+    if (c.itemNama.length) row('Bagian', c.itemNama.join(', '));
+    row('Durasi', c.durasi ? c.durasi + ' menit' : '-');
+    var t = $('tanggal').value, j = $('jam').value;
+    row('Jadwal', t ? fmtDate(t, { weekday: 'short', month: 'short' }) + (j ? ', ' + j : '') : '-');
+    row('Harga', c.normal ? rp(c.normal) : '-');
+    if (c.promo) {
+      dl.appendChild(h('dt', { text: c.promo.nama }));
+      dl.appendChild(h('dd', { class: 'cut', text: '−' + rp(c.potongan) }));
+    }
+    row('Total', c.normal ? rp(c.total) : '-', 'total-row');
+
+    var vMsg = $('voucherMsg');
+    if (state.voucherPromo && c.normal && (!c.promo || c.promo.id !== state.voucherPromo.id)) {
+      vMsg.className = 'hint err';
+      vMsg.textContent = P.promoApplies(state.voucherPromo, selectedPaket())
+        ? 'Promo lain lebih besar sudah dipakai (diskon tidak bisa digabung).'
+        : 'Voucher ini tidak berlaku untuk paket yang dipilih.';
+    } else if (state.voucherPromo && c.promo && c.promo.id === state.voucherPromo.id) {
+      vMsg.className = 'hint ok'; vMsg.textContent = 'Voucher "' + state.voucherPromo.nama + '" terpasang.';
+    }
+  }
+
+  // ---------------------------------------------------------------- submit
+  function fieldError(id, msg) { var el = $(id); if (el) el.classList.add('invalid'); return msg; }
+
+  function validate() {
+    document.querySelectorAll('.invalid').forEach(function (el) { el.classList.remove('invalid'); });
+    var errs = [];
+    var c = currentCalc();
+    if (c.error) errs.push(c.error);
+    if (!$('tanggal').value) errs.push(fieldError('tanggal', 'Pilih tanggal.'));
+    if (!$('jam').value) errs.push(fieldError('jam', 'Pilih jam.'));
+    if ($('nama').value.trim().length < 2) errs.push(fieldError('nama', 'Isi nama.'));
+    if (!normWa($('whatsapp').value)) errs.push(fieldError('whatsapp', 'Nomor WhatsApp tidak valid (contoh 0812xxxxxxx).'));
+    if (!$('wilayah').value) errs.push(fieldError('wilayah', 'Pilih wilayah.'));
+    if ($('alamat').value.trim().length < 5) errs.push(fieldError('alamat', 'Isi alamat lengkap.'));
+    if (!$('agree').checked) errs.push(fieldError('agree', 'Centang persetujuan layanan.'));
+    return errs;
+  }
+
+  function payload() {
+    return {
+      action: 'booking',
+      paket: selectedPaket(),
+      items: selectedItems(),
+      tanggal: $('tanggal').value,
+      jam: $('jam').value,
+      nama: $('nama').value.trim(),
+      whatsapp: $('whatsapp').value.trim(),
+      wilayah: $('wilayah').value,
+      alamat: $('alamat').value.trim(),
+      catatan: $('catatan').value.trim(),
+      voucher: $('voucher').value.trim().toUpperCase(),
+      website: $('website').value,
+    };
+  }
+
+  function waMessage(b, r, id) {
+    var lines = ['Halo ' + CFG.BRAND + ', saya mau booking pijat 🙏', ''];
+    if (id) lines.push('ID Booking: ' + id);
+    lines.push('Nama: ' + b.nama);
+    lines.push('Paket: ' + r.paket + ' (' + r.durasi + ' menit)');
+    if (r.item && r.item.length) lines.push('Bagian: ' + r.item.join(', '));
+    lines.push('Jadwal: ' + fmtDate(b.tanggal) + ', jam ' + b.jam);
+    lines.push('Wilayah: ' + b.wilayah);
+    lines.push('Alamat: ' + b.alamat);
+    lines.push('Harga: ' + rp(r.normal));
+    if (r.potongan) lines.push('Promo: ' + r.promo + ' (−' + rp(r.potongan) + ')');
+    else if (b.voucher && !id) lines.push('Kode voucher: ' + b.voucher);
+    lines.push('Total: ' + rp(r.total));
+    if (b.catatan) lines.push('Catatan: ' + b.catatan);
+    return lines.join('\n');
+  }
+
+  function showModal(title, text, waHref) {
+    $('successTitle').textContent = title;
+    $('successText').textContent = text;
+    $('successWa').href = waHref;
+    $('successModal').hidden = false;
+    $('successWa').focus();
+  }
+
+  function showError(msg) { var e = $('formError'); e.textContent = msg; e.hidden = !msg; }
+
+  function onSubmit(ev) {
+    ev.preventDefault();
+    showError('');
+    var errs = validate();
+    if (errs.length) { showError(errs[0]); return; }
+
+    var b = payload();
+    var c = currentCalc();
+    var localSummary = { paket: c.paketNama, item: c.itemNama, durasi: c.durasi, normal: c.normal, promo: c.promo ? c.promo.nama : '', potongan: c.potongan, total: c.total };
+
+    if (!state.online) {
+      showModal('Satu langkah lagi', 'Klik tombol di bawah untuk mengirim detail booking ke WhatsApp admin.', waLink(waMessage(b, localSummary)));
+      return;
+    }
+
+    var btn = $('submitBtn'); btn.disabled = true; btn.textContent = 'Mengirim…';
+    apiPost(b).then(function (res) {
+      if (!res.ok) {
+        showError(res.error || 'Booking gagal.');
+        if (/terisi/i.test(res.error || '')) { delete state.busyCache[b.tanggal]; onDateChange(); }
+        return;
+      }
+      delete state.busyCache[b.tanggal];
+      showModal('Booking tercatat ✅',
+        'ID booking kamu ' + res.id + '. Total ' + rp(res.ringkasan.total) + '. Kirim konfirmasi ke WhatsApp supaya jadwal langsung kami kunci.',
+        waLink(waMessage(b, res.ringkasan, res.id)));
+      $('bookingForm').reset();
+      state.voucherPromo = null; $('voucherMsg').textContent = '';
+      renderPaketRadios(); renderSlots(); updateSummary();
+    }).catch(function () {
+      showModal('Sistem sedang gangguan', 'Booking belum tercatat otomatis. Kirim detailnya via WhatsApp, admin akan proses manual.', waLink(waMessage(b, localSummary)));
+    }).then(function () { btn.disabled = false; btn.textContent = 'Kirim Booking'; });
+  }
+
+  // ---------------------------------------------------------------- init
+  function renderAll() {
+    renderBrand();
+    renderHero();
+    renderPaketCards();
+    renderRincian();
+    renderPaketRadios();
+    renderWilayah();
+    setupDateInput();
+    renderSlots();
+    updateSummary();
+  }
+
+  function loadRemote() {
+    if (!CFG.API_URL) {
+      $('bookingLead').textContent = 'Isi form di bawah, lalu kirim detailnya ke WhatsApp admin. Pembayaran dilakukan di tempat setelah sesi.';
+      return;
+    }
+    apiGet({ action: 'config' }).then(function (res) {
+      if (!res || !res.ok || !Array.isArray(res.harga) || !res.harga.length) throw new Error('config invalid');
+      state.harga = res.harga;
+      state.promo = res.promo || [];
+      state.pengaturan = Object.assign({}, FB.pengaturan, res.pengaturan || {});
+      state.today = res.today || state.today;
+      state.online = true;
+      renderAll();
+      if ($('tanggal').value) onDateChange();
+    }).catch(function (e) {
+      console.warn('Memakai data cadangan:', e && e.message);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    renderAll();
+    $('tanggal').addEventListener('change', onDateChange);
+    $('jam').addEventListener('change', updateSummary);
+    $('voucherBtn').addEventListener('click', onVoucherApply);
+    $('voucher').addEventListener('input', function () {
+      if (state.voucherPromo) { state.voucherPromo = null; $('voucherMsg').textContent = ''; updateSummary(); }
+    });
+    $('voucher').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); onVoucherApply(); } });
+    $('bookingForm').addEventListener('submit', onSubmit);
+    $('bookingForm').addEventListener('input', function (e) { if (e.target.classList) e.target.classList.remove('invalid'); });
+    $('successClose').addEventListener('click', function () { $('successModal').hidden = true; });
+    $('successModal').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('successModal').hidden = true; });
+    setInterval(renderCountdown, 60000);
+    loadRemote();
+  });
+})();

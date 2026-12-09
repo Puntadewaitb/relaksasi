@@ -1,0 +1,29 @@
+/**
+ * Data cadangan: dipakai bila API_URL kosong atau Apps Script tidak bisa dihubungi.
+ * Sumber utama tetap Google Sheet (tab Harga, Promo, Pengaturan).
+ * Kalau harga/promo di Sheet berubah permanen, samakan juga di sini.
+ */
+window.FALLBACK_DATA = {
+  harga: [
+    { kode: 'PAKET1', nama: 'Paket 1 Jam', jenis: 'paket', harga_normal: 120000, durasi_menit: 60, keterangan: 'Cocok buat relaksasi cepat' },
+    { kode: 'PAKET2', nama: 'Paket 2 Jam', jenis: 'paket', harga_normal: 200000, durasi_menit: 120, keterangan: 'Sudah termasuk Totok Wajah + Kepala' },
+    { kode: 'KEPALA', nama: 'Kepala + Totok Wajah', jenis: 'item', harga_normal: 30000, durasi_menit: 15, menit_paket1: 10, menit_paket2: 15 },
+    { kode: 'PUNDAK', nama: 'Pijat Pundak', jenis: 'item', harga_normal: 30000, durasi_menit: 15, menit_paket1: 10, menit_paket2: 15 },
+    { kode: 'PUNGGUNG', nama: 'Punggung + Pinggang', jenis: 'item', harga_normal: 50000, durasi_menit: 30, menit_paket1: 15, menit_paket2: 30 },
+    { kode: 'REFLEKSI', nama: 'Refleksi Kaki dan Tangan', jenis: 'item', harga_normal: 50000, durasi_menit: 30, menit_paket1: 10, menit_paket2: 30 },
+    { kode: 'KAKI_TANGAN', nama: 'Pijat Kaki + Tangan', jenis: 'item', harga_normal: 50000, durasi_menit: 30, menit_paket1: 15, menit_paket2: 30 },
+  ],
+  promo: [
+    { id: 'DES-P1', nama: 'Promo 8–12 Des', mulai: '2026-12-08', selesai: '2026-12-12', berlaku_untuk: ['PAKET1'], tipe: 'harga_tetap', nilai: 90000 },
+    { id: 'DES-P2', nama: 'Promo 8–12 Des', mulai: '2026-12-08', selesai: '2026-12-12', berlaku_untuk: ['PAKET2'], tipe: 'harga_tetap', nilai: 150000 },
+  ],
+  pengaturan: {
+    jam_buka: '09:00',
+    jam_tutup: '21:00',
+    interval_slot_menit: 30,
+    jeda_perjalanan_menit: 30,
+    minimal_pesan_sebelum_menit: 120,
+    maks_hari_ke_depan: 30,
+    wilayah: ['Depok', 'Citayam', 'Bojonggede', 'Sawangan', 'Cilodong', 'Cinere', 'Lainnya (sekitar)'],
+  },
+};
