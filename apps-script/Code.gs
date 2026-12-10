@@ -16,6 +16,8 @@
 
 const TZ = 'Asia/Jakarta';
 
+const TERAPIS = ['Bebas', 'Pria', 'Wanita', 'Sesuai gender masing-masing'];
+
 const SHEETS = {
   PESANAN: 'Pesanan',
   PROMO: 'Promo',
@@ -28,9 +30,9 @@ const SHEETS = {
 const HEADERS = {
   Pesanan: ['waktu_pesan', 'id_pesanan', 'status', 'nama', 'whatsapp', 'wilayah', 'alamat', 'tanggal', 'jam',
     'durasi_menit', 'paket', 'item_custom', 'harga_normal', 'promo_id', 'promo_nama', 'potongan', 'total',
-    'kode_voucher', 'catatan'],
+    'kode_voucher', 'catatan', 'terapis'],
   Promo: ['id', 'nama', 'mulai', 'selesai', 'berlaku_untuk', 'tipe', 'nilai', 'kode_voucher', 'kuota', 'aktif', 'keterangan'],
-  Harga: ['kode', 'nama', 'jenis', 'harga_normal', 'durasi_menit', 'menit_paket1', 'menit_paket2', 'keterangan', 'urutan', 'aktif'],
+  Harga: ['kode', 'nama', 'jenis', 'harga_normal', 'durasi_menit', 'menit_paket1', 'menit_paket2', 'keterangan', 'urutan', 'aktif', 'wa'],
   Libur: ['tanggal', 'jam_mulai', 'jam_selesai', 'keterangan'],
   Pengaturan: ['kunci', 'nilai', 'keterangan'],
   Testimoni: ['tanggal', 'nama', 'rating', 'isi', 'sumber', 'tampil', 'urutan'],
@@ -40,16 +42,24 @@ const DEFAULTS = {
   Promo: [
     ['DES-P1', 'Promo 8–12 Des', '2026-12-08', '2026-12-12', 'PAKET1', 'harga_tetap', 90000, '', '', true, 'Harga promo Paket 1 Jam'],
     ['DES-P2', 'Promo 8–12 Des', '2026-12-08', '2026-12-12', 'PAKET2', 'harga_tetap', 150000, '', '', true, 'Harga promo Paket 2 Jam'],
+    ['DES-P15', 'Promo 4–12 Des', '2026-12-04', '2026-12-12', 'PAKET15', 'harga_tetap', 130000, '', '', true, 'Harga promo Paket 1,5 Jam'],
+    ['DES-C1', 'Promo Couple 4–12 Des', '2026-12-04', '2026-12-12', 'COUPLE1', 'harga_tetap', 170000, '', '', true, 'Couple 1 Jam per pasangan'],
+    ['DES-C15', 'Promo Couple 4–12 Des', '2026-12-04', '2026-12-12', 'COUPLE15', 'harga_tetap', 250000, '', '', true, 'Couple 1,5 Jam per pasangan'],
+    ['DES-C2', 'Promo Couple 4–12 Des', '2026-12-04', '2026-12-12', 'COUPLE2', 'harga_tetap', 280000, '', '', true, 'Couple 2 Jam per pasangan'],
     ['CONTOH-VCR', 'Voucher Pelanggan', '2026-12-01', '2027-01-31', 'SEMUA', 'nominal', 20000, 'PEGAL20', 20, false, 'Contoh voucher (aktifkan bila perlu)'],
   ],
   Harga: [
-    ['PAKET1', 'Paket 1 Jam', 'paket', 120000, 60, '', '', 'Cocok buat relaksasi cepat', 1, true],
-    ['PAKET2', 'Paket 2 Jam', 'paket', 200000, 120, '', '', 'Sudah termasuk Totok Wajah + Kepala', 2, true],
-    ['KEPALA', 'Kepala + Totok Wajah', 'item', 30000, 15, 10, 15, '', 1, true],
-    ['PUNDAK', 'Pijat Pundak', 'item', 30000, 15, 10, 15, '', 2, true],
-    ['PUNGGUNG', 'Punggung + Pinggang', 'item', 50000, 30, 15, 30, '', 3, true],
-    ['REFLEKSI', 'Refleksi Kaki dan Tangan', 'item', 50000, 30, 10, 30, '', 4, true],
-    ['KAKI_TANGAN', 'Pijat Kaki + Tangan', 'item', 50000, 30, 15, 30, '', 5, true],
+    ['PAKET1', 'Paket 1 Jam', 'paket', 120000, 60, '', '', 'Cocok buat relaksasi cepat', 1, true, ''],
+    ['PAKET15', 'Paket 1,5 Jam', 'paket', 150000, 90, '', '', 'Durasi pas, badan lebih puas', 2, true, ''],
+    ['PAKET2', 'Paket 2 Jam', 'paket', 200000, 120, '', '', 'Sudah termasuk Totok Wajah + Kepala', 3, true, ''],
+    ['COUPLE1', 'Couple 1 Jam', 'couple', 240000, 60, '', '', 'Untuk 2 orang / pasangan', 4, true, '6283166366158'],
+    ['COUPLE15', 'Couple 1,5 Jam', 'couple', 300000, 90, '', '', 'Untuk 2 orang / pasangan', 5, true, '6283166366158'],
+    ['COUPLE2', 'Couple 2 Jam', 'couple', 400000, 120, '', '', 'Untuk 2 orang / pasangan', 6, true, '6283166366158'],
+    ['KEPALA', 'Kepala + Totok Wajah', 'item', 30000, 15, 10, 15, '', 1, true, ''],
+    ['PUNDAK', 'Pijat Pundak', 'item', 30000, 15, 10, 15, '', 2, true, ''],
+    ['PUNGGUNG', 'Punggung + Pinggang', 'item', 50000, 30, 15, 30, '', 3, true, ''],
+    ['REFLEKSI', 'Refleksi Kaki dan Tangan', 'item', 50000, 30, 10, 30, '', 4, true, ''],
+    ['KAKI_TANGAN', 'Pijat Kaki + Tangan', 'item', 50000, 30, 15, 30, '', 5, true, ''],
   ],
   Libur: [],
   Testimoni: [], // isi dengan ulasan ASLI (salin dari Google Maps / chat pelanggan)
@@ -77,6 +87,7 @@ function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('Relaksasi')
     .addItem('Setup / perbaiki tab', 'setup')
+    .addItem('Tambah layanan Couple & 1,5 Jam', 'migrasiLayananCouple')
     .addToUi();
 }
 
@@ -109,6 +120,54 @@ function setup() {
   );
   const def = ss.getSheetByName('Sheet1') || ss.getSheetByName('Lembar1');
   if (def && def.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(def);
+}
+
+/**
+ * Sekali jalan untuk Sheet yang sudah di-setup sebelumnya:
+ * menambah kolom baru (Harga.wa, Pesanan.terapis) dan baris paket/promo baru yang belum ada.
+ * Aman dijalankan berulang: baris dengan kode/id yang sudah ada tidak disentuh.
+ */
+function migrasiLayananCouple() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  ensureColumns(ss.getSheetByName(SHEETS.PESANAN), HEADERS.Pesanan);
+  const harga = ss.getSheetByName(SHEETS.HARGA);
+  ensureColumns(harga, HEADERS.Harga);
+  const promo = ss.getSheetByName(SHEETS.PROMO);
+  const added = []
+    .concat(appendMissing(harga, 'kode', HEADERS.Harga, DEFAULTS.Harga))
+    .concat(appendMissing(promo, 'id', HEADERS.Promo, DEFAULTS.Promo.filter(function (r) { return r[0] !== 'CONTOH-VCR'; })));
+  console.log(added.length ? 'Ditambahkan: ' + added.join(', ') : 'Tidak ada yang perlu ditambahkan.');
+}
+
+/** Tambah kolom header yang belum ada di ujung kanan. */
+function ensureColumns(sh, headers) {
+  if (!sh) return;
+  const lastCol = Math.max(1, sh.getLastColumn());
+  const head = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h).trim(); });
+  const missing = headers.filter(function (h) { return head.indexOf(h) === -1; });
+  if (!missing.length) return;
+  sh.getRange(1, head.filter(String).length + 1, 1, missing.length).setValues([missing])
+    .setFontWeight('bold').setBackground('#0b2d6b').setFontColor('#ffffff');
+}
+
+/** Tambah baris default yang kuncinya belum ada; nilai ditempatkan sesuai nama header di sheet. */
+function appendMissing(sh, keyCol, headers, rows) {
+  const existing = sheetObjects(sh.getName()).map(function (r) { return String(r[keyCol]).trim(); });
+  const added = [];
+  rows.forEach(function (row) {
+    if (existing.indexOf(String(row[0])) !== -1) return;
+    const obj = {};
+    headers.forEach(function (h, i) { obj[h] = row[i]; });
+    appendObject(sh, obj);
+    added.push(row[0]);
+  });
+  return added;
+}
+
+/** appendRow berdasarkan nama header aktual di baris 1 (urutan kolom bebas). */
+function appendObject(sh, obj) {
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function (h) { return String(h).trim(); });
+  sh.appendRow(head.map(function (h) { return safeCell(obj[h] === undefined ? '' : obj[h]); }));
 }
 
 // ============================================================
@@ -217,6 +276,8 @@ function apiBooking(b) {
   const alamat = cleanText(b.alamat, 250);
   if (alamat.length < 5) throw userError('Alamat wajib diisi.');
   const catatan = cleanText(b.catatan, 300);
+  const terapis = TERAPIS.indexOf(String(b.terapis || 'Bebas')) !== -1 ? String(b.terapis || 'Bebas') : '';
+  if (!terapis) throw userError('Pilihan terapis tidak valid.');
   const voucher = normVoucher(b.voucher);
   if (b.voucher && !voucher) throw userError('Format kode voucher tidak valid.');
 
@@ -286,9 +347,11 @@ function apiBooking(b) {
       total: final.total,
       kode_voucher: final.promo && final.promo.kode_voucher ? final.promo.kode_voucher : '',
       catatan: catatan,
+      terapis: terapis,
     };
     const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEETS.PESANAN);
-    sh.appendRow(HEADERS.Pesanan.map(function (h) { return safeCell(row[h]); }));
+    ensureColumns(sh, HEADERS.Pesanan);
+    appendObject(sh, row);
     SpreadsheetApp.flush();
 
     notifyOwner(set, row);
@@ -296,6 +359,7 @@ function apiBooking(b) {
     return {
       ok: true,
       id: id,
+      wa: final.wa,
       ringkasan: {
         paket: final.paketNama,
         item: final.itemNama,
@@ -322,7 +386,7 @@ function apiBooking(b) {
 function hitungHarga(paket, items, harga, promos, today, voucher, usage) {
   const byKode = {};
   harga.forEach(function (h) { byKode[h.kode] = h; });
-  let normal = 0, durasi = 0, paketNama = '', itemNama = [];
+  let normal = 0, durasi = 0, paketNama = '', itemNama = [], wa = '';
 
   if (paket === 'CUSTOM') {
     const uniq = items.filter(function (k, i) { return items.indexOf(k) === i; });
@@ -332,8 +396,8 @@ function hitungHarga(paket, items, harga, promos, today, voucher, usage) {
     paketNama = 'Custom';
   } else {
     const p = byKode[paket];
-    if (!p || p.jenis !== 'paket') return { error: 'Paket tidak dikenal.' };
-    normal = p.harga_normal; durasi = p.durasi_menit; paketNama = p.nama;
+    if (!p || (p.jenis !== 'paket' && p.jenis !== 'couple')) return { error: 'Paket tidak dikenal.' };
+    normal = p.harga_normal; durasi = p.durasi_menit; paketNama = p.nama; wa = p.wa || '';
   }
   if (!(durasi > 0)) return { error: 'Durasi paket belum diatur.' };
 
@@ -345,7 +409,7 @@ function hitungHarga(paket, items, harga, promos, today, voucher, usage) {
     const cut = potonganPromo(pr, normal);
     if (cut > bestCut) { best = pr; bestCut = cut; }
   });
-  return { durasi: durasi, normal: normal, potongan: bestCut, total: normal - bestCut, promo: best, paketNama: paketNama, itemNama: itemNama };
+  return { durasi: durasi, normal: normal, potongan: bestCut, total: normal - bestCut, promo: best, paketNama: paketNama, itemNama: itemNama, wa: wa };
 }
 
 function potonganPromo(pr, normal) {
@@ -436,6 +500,7 @@ function readHarga() {
         menit_paket2: toNum(r.menit_paket2),
         keterangan: String(r.keterangan || '').trim(),
         urutan: toNum(r.urutan),
+        wa: normWa(r.wa),
       };
     })
     .sort(function (a, b) { return a.urutan - b.urutan; });
@@ -618,6 +683,7 @@ function notifyOwner(set, row) {
       'WhatsApp : https://wa.me/' + row.whatsapp,
       'Jadwal   : ' + row.tanggal + ' ' + row.jam + ' (' + row.durasi_menit + ' menit)',
       'Paket    : ' + row.paket + (row.item_custom ? ' — ' + row.item_custom : ''),
+      'Terapis  : ' + row.terapis,
       'Wilayah  : ' + row.wilayah,
       'Alamat   : ' + row.alamat,
       'Total    : Rp' + row.total + (row.potongan ? ' (promo ' + row.promo_nama + ', -Rp' + row.potongan + ')' : ''),

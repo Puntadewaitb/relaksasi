@@ -6,7 +6,11 @@
 window.FALLBACK_DATA = {
   harga: [
     { kode: 'PAKET1', nama: 'Paket 1 Jam', jenis: 'paket', harga_normal: 120000, durasi_menit: 60, keterangan: 'Cocok buat relaksasi cepat' },
+    { kode: 'PAKET15', nama: 'Paket 1,5 Jam', jenis: 'paket', harga_normal: 150000, durasi_menit: 90, keterangan: 'Durasi pas, badan lebih puas' },
     { kode: 'PAKET2', nama: 'Paket 2 Jam', jenis: 'paket', harga_normal: 200000, durasi_menit: 120, keterangan: 'Sudah termasuk Totok Wajah + Kepala' },
+    { kode: 'COUPLE1', nama: 'Couple 1 Jam', jenis: 'couple', harga_normal: 240000, durasi_menit: 60, keterangan: 'Untuk 2 orang / pasangan', wa: '6283166366158' },
+    { kode: 'COUPLE15', nama: 'Couple 1,5 Jam', jenis: 'couple', harga_normal: 300000, durasi_menit: 90, keterangan: 'Untuk 2 orang / pasangan', wa: '6283166366158' },
+    { kode: 'COUPLE2', nama: 'Couple 2 Jam', jenis: 'couple', harga_normal: 400000, durasi_menit: 120, keterangan: 'Untuk 2 orang / pasangan', wa: '6283166366158' },
     { kode: 'KEPALA', nama: 'Kepala + Totok Wajah', jenis: 'item', harga_normal: 30000, durasi_menit: 15, menit_paket1: 10, menit_paket2: 15 },
     { kode: 'PUNDAK', nama: 'Pijat Pundak', jenis: 'item', harga_normal: 30000, durasi_menit: 15, menit_paket1: 10, menit_paket2: 15 },
     { kode: 'PUNGGUNG', nama: 'Punggung + Pinggang', jenis: 'item', harga_normal: 50000, durasi_menit: 30, menit_paket1: 15, menit_paket2: 30 },
@@ -16,6 +20,10 @@ window.FALLBACK_DATA = {
   promo: [
     { id: 'DES-P1', nama: 'Promo 8–12 Des', mulai: '2026-12-08', selesai: '2026-12-12', berlaku_untuk: ['PAKET1'], tipe: 'harga_tetap', nilai: 90000 },
     { id: 'DES-P2', nama: 'Promo 8–12 Des', mulai: '2026-12-08', selesai: '2026-12-12', berlaku_untuk: ['PAKET2'], tipe: 'harga_tetap', nilai: 150000 },
+    { id: 'DES-P15', nama: 'Promo 4–12 Des', mulai: '2026-12-04', selesai: '2026-12-12', berlaku_untuk: ['PAKET15'], tipe: 'harga_tetap', nilai: 130000 },
+    { id: 'DES-C1', nama: 'Promo Couple 4–12 Des', mulai: '2026-12-04', selesai: '2026-12-12', berlaku_untuk: ['COUPLE1'], tipe: 'harga_tetap', nilai: 170000 },
+    { id: 'DES-C15', nama: 'Promo Couple 4–12 Des', mulai: '2026-12-04', selesai: '2026-12-12', berlaku_untuk: ['COUPLE15'], tipe: 'harga_tetap', nilai: 250000 },
+    { id: 'DES-C2', nama: 'Promo Couple 4–12 Des', mulai: '2026-12-04', selesai: '2026-12-12', berlaku_untuk: ['COUPLE2'], tipe: 'harga_tetap', nilai: 280000 },
   ],
   testimoni: [],
   pengaturan: {

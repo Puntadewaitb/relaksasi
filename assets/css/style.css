@@ -87,20 +87,31 @@ a { color: var(--blue); }
 .section-lead { text-align: center; color: var(--muted); margin: -16px auto 28px; max-width: 640px; }
 
 /* ---------- Paket ---------- */
-.paket-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.paket-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
 .paket-card {
   position: relative; background: #fff; border: 2px solid var(--sky-2); border-radius: var(--radius);
   padding: 28px 22px 22px; text-align: center; box-shadow: var(--shadow); display: flex; flex-direction: column;
 }
 .paket-card.featured { border-color: var(--blue); }
+.paket-card.couple { border-color: #f6b7cf; background: linear-gradient(180deg, #fff 0%, #fff5f9 100%); }
+.paket-card.couple h3 { background: #d81b60; }
+.paket-card.couple .paket-price { background: #1e3fae; }
+.paket-per { display: inline-block; margin: -2px auto 6px; padding: 2px 14px; border-radius: 999px; background: #dbe6ff; color: var(--navy); font-weight: 700; font-size: .85rem; }
+.sub-title { margin: 44px 0 6px; text-align: center; color: #d81b60; font-size: 1.35rem; font-weight: 800; }
+.sub-title small { display: block; color: var(--muted); font-size: .85rem; font-weight: 500; margin-top: 2px; }
+.table-gap { margin-bottom: 48px; }
+.rincian th small { font-weight: 400; opacity: .85; }
+.rincian td.promo { color: var(--red); font-weight: 700; }
+.radio-group-label { display: block; margin: 14px 0 8px; font-size: .85rem; font-weight: 600; color: var(--muted); }
+.radio-group-label:first-child { margin-top: 0; }
 .paket-card h3 {
   margin: -46px auto 12px; padding: 8px 20px; border-radius: 999px; background: var(--navy); color: #fff;
   font-size: 1.15rem; display: inline-flex; align-items: center; gap: 8px;
 }
 .paket-card h3 svg { width: 20px; height: 20px; }
 .paket-badge {
-  position: absolute; top: -14px; right: -8px; background: var(--red); color: #fff; font-weight: 800; font-size: .75rem;
-  padding: 6px 12px; border-radius: 12px; transform: rotate(6deg); box-shadow: 0 4px 10px rgba(227, 38, 47, .35);
+  align-self: center; margin: -4px 0 8px; background: var(--red); color: #fff; font-weight: 800; font-size: .72rem; letter-spacing: .5px;
+  padding: 4px 12px; border-radius: 999px; box-shadow: 0 4px 10px rgba(227, 38, 47, .3);
 }
 .paket-normal { color: var(--muted); font-size: .9rem; margin: 0; }
 .paket-normal s { font-weight: 600; }
@@ -109,6 +120,7 @@ a { color: var(--blue); }
   font-size: clamp(1.6rem, 3.5vw, 2.1rem); font-weight: 800; letter-spacing: -.5px;
 }
 .paket-price.plain { background: var(--navy); }
+.paket-price.sm { font-size: clamp(1.25rem, 2.4vw, 1.55rem); }
 .paket-promo-name { font-size: .8rem; font-weight: 600; color: var(--red); margin: 0; }
 .paket-desc { margin: 8px 0 16px; font-weight: 500; }
 .paket-desc.hl { background: var(--yellow); border-radius: 8px; padding: 4px 8px; }

@@ -50,6 +50,13 @@ Kalau `API_URL` kosong atau Apps Script tidak bisa dihubungi, web tetap jalan da
 
 ---
 
+### Update dari versi lama (layanan Couple & 1,5 Jam)
+Kalau Sheet sudah di-setup sebelum ada layanan Couple:
+1. Ganti isi `Code.gs` dengan versi terbaru → Save.
+2. Jalankan fungsi **`migrasiLayananCouple`** sekali (atau menu **Relaksasi → Tambah layanan Couple & 1,5 Jam**).
+   Ini menambah kolom `Harga.wa` & `Pesanan.terapis`, paket `PAKET15`, `COUPLE1/15/2`, dan promo `DES-P15`, `DES-C1/C15/C2`. Baris yang sudah ada tidak diubah; aman dijalankan ulang.
+3. **Deploy → Manage deployments → Edit → Version: New version → Deploy.**
+
 ## Kelola dari Google Sheet (tanpa edit kode)
 
 ### Tab `Promo`: tambah, perpanjang, atau ganti diskon
@@ -77,6 +84,10 @@ Perubahan langsung terlihat di web (cukup refresh). Tidak perlu deploy ulang.
 ### Tab `Harga`
 Harga normal paket (`jenis = paket`) dan harga satuan per bagian (`jenis = item`, dipakai paket Custom).
 `durasi_menit` untuk item = durasi bila dipesan satuan. `menit_paket1/2` hanya untuk tabel rincian.
+
+Kolom `jenis`: `paket` (single), `couple` (2 orang, harga per pasangan), `item` (bagian untuk Custom).
+Kolom `wa` (opsional): nomor WhatsApp tujuan booking paket itu (format 62…). Kosong = nomor utama di `config.js`.
+Default: paket Couple → 6283166366158, lainnya → nomor utama.
 
 ### Tab `Pesanan`
 Setiap booking masuk sebagai baris baru dengan status `Baru`. Ubah status ke `Dikonfirmasi` / `Selesai` / `Batal`.

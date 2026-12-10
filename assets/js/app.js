@@ -68,8 +68,8 @@
     else if (d.indexOf('8') === 0) d = '62' + d;
     return /^628\d{7,12}$/.test(d) ? d : '';
   }
-  function waLink(text) {
-    return 'https://wa.me/' + CFG.WA_NUMBER + (text ? '?text=' + encodeURIComponent(text) : '');
+  function waLink(text, number) {
+    return 'https://wa.me/' + (normWa(number) || CFG.WA_NUMBER) + (text ? '?text=' + encodeURIComponent(text) : '');
   }
 
   // ---------------------------------------------------------------- API
@@ -96,7 +96,10 @@
   // ---------------------------------------------------------------- data derivations
   function hargaBy(kode) { return state.harga.filter(function (x) { return x.kode === kode; })[0]; }
   function items() { return state.harga.filter(function (x) { return x.jenis === 'item'; }); }
-  function pakets() { return state.harga.filter(function (x) { return x.jenis === 'paket'; }); }
+  function byDurasi(a, b) { return a.durasi_menit - b.durasi_menit; }
+  function pakets() { return state.harga.filter(function (x) { return x.jenis === 'paket'; }).sort(byDurasi); }
+  function couples() { return state.harga.filter(function (x) { return x.jenis === 'couple'; }).sort(byDurasi); }
+  function isCouple(kode) { var p = hargaBy(kode); return !!p && p.jenis === 'couple'; }
   function autoPromos() {
     return state.promo.filter(function (p) { return !p.voucher && P.promoActiveOn(p, state.today); });
   }
@@ -120,7 +123,9 @@
     var pill = $('heroPromo');
     if (promos.length) {
       var names = promos.map(function (p) { return p.nama; }).filter(function (n, i, a) { return a.indexOf(n) === i; });
-      $('heroPromoText').textContent = names.join(' · ');
+      var ends = promos.map(function (p) { return p.selesai; }).filter(Boolean).sort();
+      $('heroPromoText').textContent = names.length === 1 ? names[0]
+        : 'Promo spesial' + (ends.length ? ' s.d. ' + fmtShort(ends[ends.length - 1]) : '');
       pill.hidden = false;
     } else pill.hidden = true;
 
@@ -152,22 +157,34 @@
     s.appendChild(p); return s;
   };
 
+  function paketCard(p, opts) {
+    var c = calc(p.kode, [], autoPromos());
+    var featured = opts.featured;
+    return h('article', { class: 'paket-card' + (featured ? ' featured' : '') + (opts.couple ? ' couple' : '') },
+      h('h3', null, clockIcon(), p.nama),
+      opts.badge ? h('span', { class: 'paket-badge', text: opts.badge }) : null,
+      c.potongan ? h('p', { class: 'paket-normal' }, 'Harga normal ', h('s', { text: rp(c.normal) })) : h('p', { class: 'paket-normal', text: p.durasi_menit + ' menit' }),
+      h('div', { class: 'paket-price' + (c.potongan ? '' : ' plain'), text: rp(c.total) }),
+      opts.couple ? h('span', { class: 'paket-per', text: '/ pasangan' }) : null,
+      c.promo ? h('p', { class: 'paket-promo-name', text: c.promo.nama + (c.promo.selesai ? ' · s.d. ' + fmtShort(c.promo.selesai) : '') }) : null,
+      p.keterangan ? h('p', { class: 'paket-desc' + (featured && !opts.couple ? ' hl' : ''), text: p.keterangan }) : null,
+      h('button', { type: 'button', class: 'btn btn-primary', text: 'Pilih ' + p.nama, onclick: function () { choosePaket(p.kode); } })
+    );
+  }
+
   function renderPaketCards() {
     var grid = clear($('paketGrid'));
     var promos = autoPromos();
-    pakets().forEach(function (p, idx) {
-      var c = calc(p.kode, [], promos);
-      var featured = idx === pakets().length - 1;
-      grid.appendChild(h('article', { class: 'paket-card' + (featured ? ' featured' : '') },
-        featured ? h('span', { class: 'paket-badge', text: 'LEBIH HEMAT' }) : null,
-        h('h3', null, clockIcon(), p.nama),
-        c.potongan ? h('p', { class: 'paket-normal' }, 'Harga normal ', h('s', { text: rp(c.normal) })) : h('p', { class: 'paket-normal', text: p.durasi_menit + ' menit' }),
-        h('div', { class: 'paket-price' + (c.potongan ? '' : ' plain'), text: rp(c.total) }),
-        c.promo ? h('p', { class: 'paket-promo-name', text: c.promo.nama + (c.promo.selesai ? ' · s.d. ' + fmtShort(c.promo.selesai) : '') }) : null,
-        p.keterangan ? h('p', { class: 'paket-desc' + (featured ? ' hl' : ''), text: p.keterangan }) : null,
-        h('button', { type: 'button', class: 'btn btn-primary', text: 'Pilih ' + p.nama, onclick: function () { choosePaket(p.kode); } })
-      ));
+    var ps = pakets();
+    ps.forEach(function (p, idx) {
+      var last = idx === ps.length - 1;
+      grid.appendChild(paketCard(p, { featured: last, badge: last ? 'LEBIH HEMAT' : '' }));
     });
+
+    var cs = couples();
+    var cgrid = clear($('coupleGrid'));
+    $('coupleBlock').hidden = !cs.length;
+    cs.forEach(function (p) { cgrid.appendChild(paketCard(p, { couple: true })); });
 
     var its = items();
     if (its.length) {
@@ -176,12 +193,29 @@
       grid.appendChild(h('article', { class: 'paket-card' },
         h('h3', null, clockIcon(), 'Custom'),
         h('p', { class: 'paket-normal', text: 'Pilih bagian sendiri' }),
-        h('div', { class: 'paket-price plain', text: 'Mulai ' + rp(minItem) }),
+        h('div', { class: 'paket-price plain sm', text: 'Mulai ' + rp(minItem) }),
         customPromo ? h('p', { class: 'paket-promo-name', text: customPromo.nama }) : null,
         h('p', { class: 'paket-desc', text: 'Fokus ke bagian yang paling pegal' }),
         h('button', { type: 'button', class: 'btn btn-ghost', text: 'Racik Sendiri', onclick: function () { choosePaket('CUSTOM'); } })
       ));
     }
+  }
+
+  function renderDaftarHarga() {
+    var body = clear($('hargaBody'));
+    var cs = couples();
+    function fmtMenit(m) { return m % 60 ? (m / 60).toString().replace('.', ',') + ' jam' : (m / 60) + ' jam'; }
+    function pair(a, b) { return [a, b].filter(function (x) { return x !== null; }).join(' / '); }
+    pakets().forEach(function (p, i) {
+      var cp = cs.filter(function (c) { return c.durasi_menit === p.durasi_menit; })[0];
+      var s1 = calc(p.kode, [], autoPromos()), c1 = cp ? calc(cp.kode, [], autoPromos()) : null;
+      body.appendChild(h('tr', null,
+        h('td', { text: (i + 1) + '. ' + p.nama }),
+        h('td', { text: fmtMenit(p.durasi_menit) }),
+        h('td', { text: pair(rp(s1.normal), c1 ? rp(c1.normal) : null) }),
+        h('td', { class: (s1.potongan || (c1 && c1.potongan)) ? 'promo' : '', text: pair(rp(s1.total), c1 ? rp(c1.total) : null) })
+      ));
+    });
   }
 
   function renderRincian() {
@@ -260,18 +294,27 @@
   // ---------------------------------------------------------------- render: form
   function renderPaketRadios() {
     var wrap = clear($('paketRadios'));
-    var current = selectedPaket() || 'PAKET1';
-    var opts = pakets().map(function (p) { return { kode: p.kode, nama: p.nama, sub: p.durasi_menit + ' menit', c: calc(p.kode) }; });
-    if (items().length) opts.push({ kode: 'CUSTOM', nama: 'Custom', sub: 'Pilih bagian', c: null });
-    opts.forEach(function (o) {
-      wrap.appendChild(h('label', { class: 'radio-card' },
-        h('input', { type: 'radio', name: 'paket', value: o.kode, checked: o.kode === current, onchange: onPaketChange }),
+    var current = selectedPaket() || (pakets()[0] && pakets()[0].kode) || '';
+    function opt(p) { return { kode: p.kode, nama: p.nama, sub: p.durasi_menit + ' menit', c: calc(p.kode) }; }
+    var groups = [{ label: 'Single (1 orang)', opts: pakets().map(opt) }];
+    if (couples().length) groups.push({ label: 'Couple (2 orang · harga per pasangan)', opts: couples().map(opt) });
+    if (items().length) groups.push({ label: 'Custom (pilih bagian sendiri)', opts: [{ kode: 'CUSTOM', nama: 'Custom', sub: 'Pilih bagian', c: null }] });
+    groups.forEach(function (g) {
+      wrap.appendChild(h('span', { class: 'radio-group-label', text: g.label }));
+      var grid = h('div', { class: 'radio-cards' });
+      wrap.appendChild(grid);
+      g.opts.forEach(function (o) { grid.appendChild(radioCard(o, current)); });
+    });
+
+    function radioCard(o, cur) {
+      return h('label', { class: 'radio-card' },
+        h('input', { type: 'radio', name: 'paket', value: o.kode, checked: o.kode === cur, onchange: onPaketChange }),
         h('span', null,
           h('b', { text: o.nama }),
           h('small', { text: o.sub }),
           o.c ? h('small', { class: 'rc-price' }, o.c.potongan ? h('s', { class: 'muted', text: rp(o.c.normal) }) : null, o.c.potongan ? ' ' : null, rp(o.c.total)) : h('small', { class: 'rc-price', text: 'Harga satuan' })
-        )));
-    });
+        ));
+    }
 
     var list = clear($('customItemList'));
     items().forEach(function (it) {
@@ -281,6 +324,15 @@
         h('span', { class: 'ci-price', text: rp(it.harga_normal) })));
     });
     $('customItems').hidden = current !== 'CUSTOM';
+    syncTerapis();
+  }
+
+  /** Opsi "sesuai gender masing-masing" hanya untuk paket couple. */
+  function syncTerapis() {
+    var t = $('terapis'), couple = isCouple(selectedPaket());
+    t.querySelector('option[value="Sesuai gender masing-masing"]').disabled = !couple;
+    if (couple && t.value === 'Bebas') t.value = 'Sesuai gender masing-masing';
+    if (!couple && t.value === 'Sesuai gender masing-masing') t.value = 'Bebas';
   }
 
   function renderWilayah() {
@@ -308,6 +360,7 @@
 
   function onPaketChange() {
     $('customItems').hidden = selectedPaket() !== 'CUSTOM';
+    syncTerapis();
     renderSlots();
     updateSummary();
   }
@@ -393,6 +446,7 @@
     row('Paket', c.paketNama || '-');
     if (c.itemNama.length) row('Bagian', c.itemNama.join(', '));
     row('Durasi', c.durasi ? c.durasi + ' menit' : '-');
+    row('Terapis', $('terapis').options[$('terapis').selectedIndex].text);
     var t = $('tanggal').value, j = $('jam').value;
     row('Jadwal', t ? fmtDate(t, { weekday: 'short', month: 'short' }) + (j ? ', ' + j : '') : '-');
     row('Harga', c.normal ? rp(c.normal) : '-');
@@ -441,6 +495,7 @@
       nama: $('nama').value.trim(),
       whatsapp: $('whatsapp').value.trim(),
       wilayah: $('wilayah').value,
+      terapis: $('terapis').value,
       alamat: $('alamat').value.trim(),
       catatan: $('catatan').value.trim(),
       voucher: $('voucher').value.trim().toUpperCase(),
@@ -455,6 +510,7 @@
     lines.push('Paket: ' + r.paket + ' (' + r.durasi + ' menit)');
     if (r.item && r.item.length) lines.push('Bagian: ' + r.item.join(', '));
     lines.push('Jadwal: ' + fmtDate(b.tanggal) + ', jam ' + b.jam);
+    lines.push('Terapis: ' + b.terapis);
     lines.push('Wilayah: ' + b.wilayah);
     lines.push('Alamat: ' + b.alamat);
     lines.push('Harga: ' + rp(r.normal));
@@ -486,7 +542,7 @@
     var localSummary = { paket: c.paketNama, item: c.itemNama, durasi: c.durasi, normal: c.normal, promo: c.promo ? c.promo.nama : '', potongan: c.potongan, total: c.total };
 
     if (!state.online) {
-      showModal('Satu langkah lagi', 'Klik tombol di bawah untuk mengirim detail booking ke WhatsApp admin.', waLink(waMessage(b, localSummary)));
+      showModal('Satu langkah lagi', 'Klik tombol di bawah untuk mengirim detail booking ke WhatsApp admin.', waLink(waMessage(b, localSummary), c.wa));
       return;
     }
 
@@ -500,12 +556,12 @@
       delete state.busyCache[b.tanggal];
       showModal('Booking tercatat ✅',
         'ID booking kamu ' + res.id + '. Total ' + rp(res.ringkasan.total) + '. Kirim konfirmasi ke WhatsApp supaya jadwal langsung kami kunci.',
-        waLink(waMessage(b, res.ringkasan, res.id)));
+        waLink(waMessage(b, res.ringkasan, res.id), res.wa || c.wa));
       $('bookingForm').reset();
       state.voucherPromo = null; $('voucherMsg').textContent = '';
       renderPaketRadios(); renderSlots(); updateSummary();
     }).catch(function () {
-      showModal('Sistem sedang gangguan', 'Booking belum tercatat otomatis. Kirim detailnya via WhatsApp, admin akan proses manual.', waLink(waMessage(b, localSummary)));
+      showModal('Sistem sedang gangguan', 'Booking belum tercatat otomatis. Kirim detailnya via WhatsApp, admin akan proses manual.', waLink(waMessage(b, localSummary), c.wa));
     }).then(function () { btn.disabled = false; btn.textContent = 'Kirim Booking'; });
   }
 
@@ -514,6 +570,7 @@
     renderBrand();
     renderHero();
     renderPaketCards();
+    renderDaftarHarga();
     renderRincian();
     renderMaps();
     renderRating();
@@ -549,6 +606,7 @@
     renderAll();
     $('tanggal').addEventListener('change', onDateChange);
     $('jam').addEventListener('change', updateSummary);
+    $('terapis').addEventListener('change', updateSummary);
     $('voucherBtn').addEventListener('click', onVoucherApply);
     $('voucher').addEventListener('input', function () {
       if (state.voucherPromo) { state.voucherPromo = null; $('voucherMsg').textContent = ''; updateSummary(); }

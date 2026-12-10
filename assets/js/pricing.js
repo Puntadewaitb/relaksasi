@@ -39,7 +39,7 @@
   function hitungHarga(paket, items, harga, promos, today) {
     var byKode = {};
     harga.forEach(function (h) { byKode[h.kode] = h; });
-    var normal = 0, durasi = 0, paketNama = '', itemNama = [];
+    var normal = 0, durasi = 0, paketNama = '', itemNama = [], wa = '';
 
     if (paket === 'CUSTOM') {
       var valid = (items || []).filter(function (k, i, a) { return a.indexOf(k) === i && byKode[k] && byKode[k].jenis === 'item'; });
@@ -48,8 +48,8 @@
       paketNama = 'Custom';
     } else {
       var p = byKode[paket];
-      if (!p) return { error: 'Paket tidak dikenal.', durasi: 0, normal: 0, potongan: 0, total: 0, promo: null, paketNama: '', itemNama: [] };
-      normal = p.harga_normal; durasi = p.durasi_menit; paketNama = p.nama;
+      if (!p || (p.jenis !== 'paket' && p.jenis !== 'couple')) return { error: 'Paket tidak dikenal.', durasi: 0, normal: 0, potongan: 0, total: 0, promo: null, paketNama: '', itemNama: [] };
+      normal = p.harga_normal; durasi = p.durasi_menit; paketNama = p.nama; wa = p.wa || '';
     }
 
     var best = null, bestCut = 0;
@@ -58,7 +58,7 @@
       var cut = potonganPromo(pr, normal);
       if (cut > bestCut) { best = pr; bestCut = cut; }
     });
-    return { durasi: durasi, normal: normal, potongan: bestCut, total: normal - bestCut, promo: best, paketNama: paketNama, itemNama: itemNama };
+    return { durasi: durasi, normal: normal, potongan: bestCut, total: normal - bestCut, promo: best, paketNama: paketNama, itemNama: itemNama, wa: wa };
   }
 
   function rupiah(n) {

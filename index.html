@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Relaksasi Homecare — Pijat Relaksasi untuk Pria di Depok & Citayam</title>
-  <meta name="description" content="Pijat relaksasi & refleksi homecare untuk pria, terapis datang ke rumah. Melayani Depok, Citayam & sekitarnya. Booking online atau via WhatsApp.">
+  <title>Relaksasi Homecare — Pijat Relaksasi, Refleksi & Couple Homecare di Depok</title>
+  <meta name="description" content="Pijat relaksasi, refleksi & paket couple homecare untuk pria dan wanita (terapis sesuai gender), terapis datang ke rumah. Melayani Depok, Citayam & sekitarnya. Booking online atau via WhatsApp.">
   <meta name="theme-color" content="#0b2d6b">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; frame-src https://www.google.com; form-action 'none'; base-uri 'self'; object-src 'none'">
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Pijat Relaksasi untuk Pria — Homecare Depok & Citayam">
+  <meta property="og:title" content="Pijat Relaksasi, Refleksi & Couple — Homecare Depok">
   <meta property="og:description" content="Pulang kerja, bukan marah, tapi pegal. Terapis datang ke rumah. Booking sekarang!">
   <meta property="og:image" content="assets/img/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -50,11 +50,13 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4a1 1 0 0 0 1 1h2l5 4V5L6 9H4a1 1 0 0 0-1 1Zm13.5 2A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4ZM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6Z" fill="currentColor"/></svg>
           <span id="heroPromoText"></span>
         </div>
-        <h1>Pijat Relaksasi <span class="nowrap">untuk <em>Pria</em></span></h1>
+        <h1>Pijat Relaksasi &amp; Refleksi <em>Homecare</em></h1>
         <p class="hero-sub">Pulang Kerja, Bukan Marah, Tapi Pegal</p>
         <p class="hero-tag">Menjaga Kesehatan, Menambah Semangat</p>
         <ul class="hero-points">
           <li>Terapis datang ke rumah</li>
+          <li>Pria &amp; Wanita (terapis sesuai gender)</li>
+          <li>Ada paket <strong>Couple</strong></li>
           <li>Depok – Citayam &amp; sekitarnya</li>
           <li>Mulai <strong id="heroMulai">Rp90.000</strong></li>
           <li class="js-rating-li">★ <strong class="js-rating">5,0</strong> di Google (<span class="js-rating-count">25</span> ulasan)</li>
@@ -78,6 +80,10 @@
     <div class="container">
       <h2 class="section-title">Pilih Paket</h2>
       <div class="paket-grid" id="paketGrid" aria-live="polite"></div>
+      <div id="coupleBlock" hidden>
+        <h3 class="sub-title"><span aria-hidden="true">♥</span> Paket Couple <small>harga per pasangan · nikmati pijat bersama pasangan</small></h3>
+        <div class="paket-grid" id="coupleGrid"></div>
+      </div>
     </div>
   </section>
 
@@ -102,6 +108,13 @@
   <!-- RINCIAN -->
   <section id="rincian" class="section">
     <div class="container">
+      <h2 class="section-title">Daftar Harga Paket</h2>
+      <div class="table-wrap table-gap">
+        <table class="rincian">
+          <thead><tr><th>Paket</th><th>Durasi</th><th>Harga Normal<br><small>Single / Couple</small></th><th>Harga Sekarang<br><small>Single / Couple</small></th></tr></thead>
+          <tbody id="hargaBody"></tbody>
+        </table>
+      </div>
       <h2 class="section-title">Rincian Pijat per Bagian</h2>
       <p class="section-lead">Mau pilih bagian tertentu saja? Pakai paket <strong>Custom</strong> dengan harga satuan.</p>
       <div class="table-wrap">
@@ -123,7 +136,7 @@
         <div class="booking-main">
           <fieldset>
             <legend>1. Pilih paket</legend>
-            <div class="radio-cards" id="paketRadios"></div>
+            <div class="radio-groups" id="paketRadios"></div>
             <div class="custom-items" id="customItems" hidden>
               <p class="hint">Centang bagian yang mau dipijat:</p>
               <div id="customItemList" class="check-list"></div>
@@ -153,9 +166,19 @@
                 <input type="tel" id="whatsapp" name="whatsapp" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" required>
               </label>
             </div>
-            <label>Wilayah
-              <select id="wilayah" name="wilayah" required></select>
-            </label>
+            <div class="row2">
+              <label>Wilayah
+                <select id="wilayah" name="wilayah" required></select>
+              </label>
+              <label>Preferensi terapis
+                <select id="terapis" name="terapis">
+                  <option value="Bebas">Bebas</option>
+                  <option value="Pria">Terapis pria</option>
+                  <option value="Wanita">Terapis wanita</option>
+                  <option value="Sesuai gender masing-masing">Sesuai gender masing-masing (couple)</option>
+                </select>
+              </label>
+            </div>
             <label>Alamat lengkap / patokan
               <textarea id="alamat" name="alamat" rows="2" maxlength="250" required placeholder="Nama jalan, nomor rumah, perumahan, patokan"></textarea>
             </label>
@@ -236,6 +259,8 @@
         <details><summary>Bagaimana cara bayar?</summary><p>Bayar di tempat setelah sesi selesai, tunai atau transfer/QRIS.</p></details>
         <details><summary>Bisa reschedule atau batal?</summary><p>Bisa. Kabari kami via WhatsApp minimal 2 jam sebelum jadwal.</p></details>
         <details><summary>Promo berlaku sampai kapan?</summary><p>Periode promo tertera di kartu paket. Harga yang tampil di form sudah otomatis memakai promo yang sedang berlaku.</p></details>
+        <details><summary>Apakah melayani wanita?</summary><p>Ya. Kami melayani pria dan wanita, dengan terapis yang disesuaikan gender. Pilih preferensi terapis di form booking.</p></details>
+        <details><summary>Bagaimana paket Couple?</summary><p>Paket Couple untuk 2 orang (pasangan) dalam satu kunjungan, harga tertera per pasangan. Terapis disesuaikan dengan gender masing-masing.</p></details>
         <details><summary>Layanan apa saja yang tersedia?</summary><p>Pijat kesehatan, relaksasi, dan refleksi. Kami tidak melayani permintaan di luar layanan tersebut.</p></details>
       </div>
     </div>
