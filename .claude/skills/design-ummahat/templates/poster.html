@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Poster Kajian Ummahat</title>
+<style>
+  @font-face { font-family: 'Open Sans'; font-weight: 400; src: url('__FONTS__/OpenSans-400.ttf'); }
+  @font-face { font-family: 'Open Sans'; font-weight: 700; src: url('__FONTS__/OpenSans-700.ttf'); }
+  @font-face { font-family: 'Open Sans'; font-weight: 800; src: url('__FONTS__/OpenSans-800.ttf'); }
+  @font-face { font-family: 'Abhaya Libre'; font-weight: 800; src: url('__FONTS__/AbhayaLibre-800.ttf'); }
+  @font-face { font-family: 'Quicksand'; font-weight: 500; src: url('__FONTS__/Quicksand-500.ttf'); }
+  @font-face { font-family: 'Quicksand'; font-weight: 600; src: url('__FONTS__/Quicksand-600.ttf'); }
+  @font-face { font-family: 'Quicksand'; font-weight: 700; src: url('__FONTS__/Quicksand-700.ttf'); }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; background: #fff; overflow: hidden; }
+
+  .card {
+    position: absolute; inset: 28px 30px; border-radius: 48px; overflow: hidden;
+    background: var(--paper);
+  }
+  .bg, .bg svg, .bg img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .bg img { object-fit: cover; }
+  .decor { position: absolute; pointer-events: none; }
+
+  .layer { position: absolute; inset: 0; }
+
+  /* ---------- HEADER ---------- */
+  .bismillah {
+    position: absolute; left: 42px; top: 78px; width: 400px; height: 110px;
+    background: var(--bism);
+    -webkit-mask: url('__ASSETS__/bismillah-mask.png') left center / contain no-repeat;
+            mask: url('__ASSETS__/bismillah-mask.png') left center / contain no-repeat;
+  }
+  .logo-wrap {
+    position: absolute; right: 0px; top: 22px; width: 280px; height: 280px;
+    display: flex; align-items: center; justify-content: center; border-radius: 50%;
+  }
+  .logo-wrap.badge { background: rgba(255,255,255,.45); right: -8px; }
+  .logo-wrap img { width: 222px; }
+
+  .title { position: absolute; left: 38px; top: 228px; color: var(--primary); }
+  .title .t1 { font: 800 98px/1 'Open Sans'; letter-spacing: -1px; }
+  .title .t2 { font: 700 52px/1.15 'Open Sans'; color: var(--secondary); margin-top: 6px; letter-spacing: .5px; }
+  .title .t3 { font: 400 22px/1.4 'Open Sans'; color: var(--secondary); margin-top: 6px; text-transform: uppercase; }
+
+  /* ---------- KITAB BLOCK ---------- */
+  .kitab { position: absolute; left: 0; right: 0; top: 520px; text-align: center; color: var(--primary); }
+  .kitab .meet { font: 800 47px/1.1 'Abhaya Libre'; color: var(--meet); }
+  .kitab .k1 { font: 800 56px/1.15 'Open Sans'; color: var(--accent); margin-top: 2px; }
+  .pill { display: inline-block; background: rgba(255,255,255,.55); border-radius: 14px; }
+  .kitab .k2 { font: 700 38px/1.2 'Open Sans'; color: var(--secondary); padding: 6px 18px; margin-top: 8px; letter-spacing: .5px; }
+  .kitab .k3 { font: 500 26px/1.2 'Quicksand'; color: var(--muted); padding: 4px 14px; margin-top: 6px; }
+
+  /* ---------- PEMATERI ---------- */
+  .arch {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    top: 810px; width: 500px; height: 470px; border-radius: 250px 250px 0 0;
+    background: var(--arch);
+  }
+  .photo { position: absolute; left: 50%; transform: translateX(-50%); }
+  .photo.clip { top: 810px; width: 500px; height: 470px; border-radius: 250px 250px 0 0; overflow: hidden; bottom: auto; }
+  .photo.clip img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+  .photo.cutout { bottom: 584px; width: 560px; height: 520px; display: flex; align-items: flex-end; justify-content: center; }
+  .photo.cutout img { max-width: 100%; max-height: 100%; }
+  .photo-ph {
+    position: absolute; left: 50%; transform: translateX(-50%); top: 1000px;
+    font: 600 26px 'Quicksand'; color: var(--muted); opacity: .7; text-align: center;
+  }
+  .pemateri { position: absolute; left: 0; right: 0; top: 1296px; text-align: center;
+    font: 500 29px/1.2 'Quicksand'; color: var(--primary); }
+
+  /* ---------- INFO BOX ---------- */
+  .info { position: absolute; left: 135px; top: 1416px; width: 750px; height: 278px; background: rgba(255,255,255,.62); }
+  .info .vl { position: absolute; left: 375px; top: 14px; width: 4px; height: 258px; background: var(--line); }
+  .info .hl { position: absolute; left: 40px; top: 196px; width: 642px; height: 4px; background: var(--line); }
+  .info .day { position: absolute; left: 40px; top: 12px; font: 800 66px/1 'Abhaya Libre'; color: var(--primary); }
+  .info .date { position: absolute; left: 34px; top: 80px; display: flex; align-items: center; gap: 12px; color: var(--primary); }
+  .info .date .num { font: 800 108px/.9 'Abhaya Libre'; color: var(--datenum); }
+  .info .date .my { font: 800 37px/1 'Abhaya Libre'; text-transform: uppercase; }
+  .info .date .my span { display: block; }
+  .info .date .my .y { text-transform: none; margin-top: 2px; }
+  .info .time { position: absolute; left: 40px; top: 214px; font: 800 42px/1 'Abhaya Libre'; color: var(--primary); }
+  .info .place { position: absolute; left: 400px; top: 14px; width: 350px; font: 800 38px/1.4 'Abhaya Libre'; color: var(--primary); }
+  .info .place .lbl { margin-bottom: 8px; }
+  .info .place .v { padding-left: 6px; }
+
+  /* ---------- FOOTER ---------- */
+  .footer { position: absolute; left: 50px; bottom: 26px; display: flex; align-items: center; gap: 18px;
+    font: 500 31px/1 'Quicksand'; color: var(--primary); white-space: nowrap; }
+  .footer .wa { width: 46px; height: 46px; color: var(--primary); }
+  .footer .lbl { color: var(--secondary); }
+
+  /* ---------- INFO / PENGUMUMAN mode ---------- */
+  .notice { position: absolute; left: 60px; right: 60px; top: 720px; text-align: center; color: var(--primary); }
+  .notice .head { font: 800 58px/1.15 'Open Sans'; color: var(--accent); }
+  .notice .sub { font: 700 34px/1.3 'Quicksand'; color: var(--secondary); margin-top: 10px; }
+  .notice .tag { display: inline-block; margin-top: 40px; padding: 8px 34px; font: 500 34px/1.2 'Quicksand';
+    color: #fff; background: var(--secondary); }
+  .notice .body { font: 500 30px/1.55 'Quicksand'; color: var(--text); margin-top: 26px; }
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <div class="bg" id="bg"></div>
+  <div class="layer" id="decor"></div>
+  <div class="layer" id="content"></div>
+</div>
+
+<script>
+const CFG = __CFG__;
+const T = CFG.theme;
+const card = document.getElementById('card');
+for (const [k, v] of Object.entries(T.vars)) card.style.setProperty('--' + k, v);
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---- seeded RNG for the watercolor wash ---- */
+let seed = (CFG.seed ?? 7) >>> 0;
+const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+
+function wash() {
+  const W = 1020, H = 1864;
+  const cols = T.wash;
+  let blobs = '';
+  const n = CFG.wash_count ?? 9;
+  for (let i = 0; i < n; i++) {
+    const c = cols[i % cols.length];
+    const cx = rnd() * W, cy = rnd() * H;
+    const rx = 180 + rnd() * 320, ry = 140 + rnd() * 300;
+    const op = 0.35 + rnd() * 0.45;
+    blobs += `<ellipse cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" rx="${rx.toFixed(0)}" ry="${ry.toFixed(0)}" fill="${c}" opacity="${op.toFixed(2)}" transform="rotate(${(rnd()*80-40).toFixed(0)} ${cx.toFixed(0)} ${cy.toFixed(0)})"/>`;
+  }
+  let edges = '';
+  for (let i = 0; i < (CFG.wash_edge_count ?? 6); i++) {
+    const c = cols[(i + 1) % cols.length];
+    const cx = rnd() * W, cy = rnd() * H, r = 90 + rnd() * 220;
+    edges += `<ellipse cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" rx="${r.toFixed(0)}" ry="${(r*(0.6+rnd()*0.6)).toFixed(0)}" fill="${c}" opacity="${(0.35 + rnd()*0.4).toFixed(2)}"/>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="wc" x="-20%" y="-20%" width="140%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="${CFG.seed ?? 7}" result="t"/>
+        <feDisplacementMap in="SourceGraphic" in2="t" scale="160" result="d"/>
+        <feGaussianBlur in="d" stdDeviation="26"/>
+      </filter>
+      <filter id="wc2" x="-20%" y="-20%" width="140%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="4" seed="${(CFG.seed ?? 7) + 11}" result="t"/>
+        <feDisplacementMap in="SourceGraphic" in2="t" scale="90" result="d"/>
+        <feGaussianBlur in="d" stdDeviation="3"/>
+      </filter>
+      <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/>
+        <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .06 0"/></filter>
+    </defs>
+    <rect width="100%" height="100%" fill="${T.vars.paper}"/>
+    <g filter="url(#wc)">${blobs}</g>
+    <g filter="url(#wc2)" opacity="${CFG.wash_edge ?? 0.45}">${edges}</g>
+    <rect width="100%" height="100%" filter="url(#grain)"/>
+  </svg>`;
+}
+
+const bg = document.getElementById('bg');
+bg.innerHTML = CFG.bg_image ? `<img src="${CFG.bg_image}">` : wash();
+if (CFG.bg_image && CFG.bg_overlay) bg.innerHTML += `<div style="position:absolute;inset:0;background:${CFG.bg_overlay}"></div>`;
+
+/* ---- decorations (user-supplied flower/leaf PNG) ---- */
+const decor = document.getElementById('decor');
+for (const d of (CFG.decor || [])) {
+  const img = document.createElement('img');
+  img.className = 'decor'; img.src = d.src;
+  Object.assign(img.style, { left: (d.x ?? 0) + 'px', top: (d.y ?? 0) + 'px', width: (d.w ?? 300) + 'px',
+    transform: `rotate(${d.rotate ?? 0}deg)`, opacity: d.opacity ?? 1, zIndex: d.front ? 5 : 0 });
+  (d.front ? document.getElementById('content') : decor).appendChild(img);
+}
+
+/* ---- content ---- */
+const c = CFG;
+let html = `
+  <div class="bismillah"></div>
+  <div class="logo-wrap ${c.logo_badge ? 'badge' : ''}"><img src="${c.logo}"></div>
+  <div class="title">
+    ${c.title_pre ? `<div style="font:800 52px/1 'Open Sans';margin-bottom:-6px">${esc(c.title_pre)}</div>` : ''}
+    <div class="t1">${esc(c.title)}</div>
+    ${c.subtitle ? `<div class="t2">${esc(c.subtitle)}</div>` : ''}
+    <div class="t3">${esc(c.org)}</div>
+  </div>`;
+
+if (c.mode === 'info') {
+  html += `<div class="notice">
+    <div class="head">${esc(c.notice.headline)}</div>
+    ${c.notice.sub ? `<div class="sub">${esc(c.notice.sub)}</div>` : ''}
+    ${c.notice.tag ? `<div class="tag">${esc(c.notice.tag)}</div>` : ''}
+    <div class="body">${esc(c.notice.body).replace(/\n/g, '<br>')}</div>
+  </div>`;
+} else {
+  html += `
+  <div class="kitab">
+    <div class="meet">Pertemuan ke – ${esc(c.pertemuan)}</div>
+    <div class="k1">${esc(c.jenis)}</div>
+    <div class="pill k2">“${esc(c.kitab)}”</div><br>
+    <div class="pill k3">(${esc(c.penulis)})</div>
+  </div>
+  <div class="arch"></div>`;
+  if (c.photo) {
+    html += `<div class="photo ${c.photo_mode === 'cutout' ? 'cutout' : 'clip'}"><img src="${c.photo}"></div>`;
+  } else {
+    html += `<div class="photo-ph">[ foto pemateri ]</div>`;
+  }
+  const [num, month, year] = [c.tanggal.hari, c.tanggal.bulan, c.tanggal.tahun];
+  html += `
+  <div class="pemateri">Pemateri : ${esc(c.pemateri)}</div>
+  <div class="info">
+    <div class="vl"></div><div class="hl"></div>
+    <div class="day">${esc(c.tanggal.nama_hari)}</div>
+    <div class="date"><div class="num">${esc(num)}</div>
+      <div class="my"><span>${esc(month)}</span><span class="y">${esc(year)}</span></div></div>
+    <div class="time">${esc(c.waktu)}</div>
+    <div class="place"><div class="lbl">Tempat :</div>${c.tempat.map(l => `<div class="v">${esc(l)}</div>`).join('')}</div>
+  </div>`;
+}
+
+html += `
+  <div class="footer">
+    <svg class="wa" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4.5a19.5 19.5 0 0 0-16.8 29.4L4.5 43.5l9.9-2.6A19.5 19.5 0 1 0 24 4.5z"/><path d="M17.2 14.6c-.9 0-2.3.9-2.6 2.6-.4 2.4.9 5.6 3.6 8.6 2.9 3.2 6.3 5.1 9 5.3 1.9.1 3.3-1 3.6-2.2l.3-1.4-4.1-2-1.8 2c-1.9-.7-4.3-2.9-5.3-4.9l1.7-1.9-1.8-4.1z" fill="currentColor" stroke-width="1.2"/></svg>
+    <span class="lbl">Narahubung :</span><span>${esc(c.narahubung.nama)} | ${esc(c.narahubung.telp)}</span>
+  </div>`;
+
+document.getElementById('content').innerHTML = html;
+document.fonts.ready.then(() => { document.body.dataset.ready = '1'; });
+</script>
+</body>
+</html>

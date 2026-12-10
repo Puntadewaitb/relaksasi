@@ -1,0 +1,14 @@
+{
+  "theme": "abu",
+  "mode": "info",
+  "title_pre": "INFO",
+  "title": "KAJIAN",
+  "subtitle": "",
+  "notice": {
+    "headline": "KAJIAN DILIBURKAN",
+    "sub": "untuk sementara waktu",
+    "tag": "Informasi Penting !",
+    "body": "Dengan ini kami informasikan, insyaAllah kajian\nuntuk sementara waktu diliburkan dahulu\nsampai dengan waktu yang ditentukan."
+  },
+  "narahubung": { "nama": "Mbak Shofa", "telp": "0896-7788-7565" }
+}

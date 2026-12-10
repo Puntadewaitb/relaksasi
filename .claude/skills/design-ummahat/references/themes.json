@@ -1,0 +1,73 @@
+{
+  "_note": "Palet diambil (sampling warna) dari 17 poster Kajian Dua Pekanan Jul 2025 - Des 2026. vars -> CSS custom properties di templates/poster.html. wash = warna blob watercolor background.",
+  "kuning": {
+    "ref": "poster pertemuan 30, 47, 53 (kuning bunga matahari/mawar kuning)",
+    "vars": { "paper": "#FCF6D6", "primary": "#4F4425", "secondary": "#6E5C34", "accent": "#4F4425", "meet": "#4F4425",
+              "bism": "#B08710", "muted": "#6E5C34", "text": "#4F4425", "datenum": "#4F4425", "line": "#5A4A3A",
+              "arch": "rgba(255,255,255,.35)" },
+    "wash": ["#F7D372", "#FBE7A1", "#F3E0B0", "#FFF1C4", "#EFD48A"]
+  },
+  "sage": {
+    "ref": "poster pertemuan 33, 48 (hijau sage, daun)",
+    "vars": { "paper": "#F2F7EF", "primary": "#4F6F5C", "secondary": "#527760", "accent": "#4F6F5C", "meet": "#4F6F5C",
+              "bism": "#6D9074", "muted": "#5E7A68", "text": "#3F5A4A", "datenum": "#4F6F5C", "line": "#4E4A44",
+              "arch": "rgba(77,122,95,.55)" },
+    "wash": ["#CFE9D8", "#C5DCA3", "#BFE3C9", "#E3F1DA", "#B5D6B0"]
+  },
+  "mint": {
+    "ref": "poster pertemuan 52 (tosca + daisy putih/kuning)",
+    "vars": { "paper": "#D8F1E8", "primary": "#345A4F", "secondary": "#4C7869", "accent": "#345A4F", "meet": "#345A4F",
+              "bism": "#345A4F", "muted": "#4C7869", "text": "#2E4D43", "datenum": "#345A4F", "line": "#5A4A45",
+              "arch": "rgba(255,255,255,.35)" },
+    "wash": ["#A9E2D2", "#BFEBDD", "#CCE8B6", "#F6E3A0", "#9FD8C6"]
+  },
+  "peach": {
+    "ref": "poster pertemuan 35 (peach + daun hijau)",
+    "vars": { "paper": "#FEF1E2", "primary": "#6C8E72", "secondary": "#8E7A34", "accent": "#B08A1A", "meet": "#8A7B15",
+              "bism": "#708D74", "muted": "#5B4A3A", "text": "#4A3D2E", "datenum": "#5B4A3A", "line": "#6C8E72",
+              "arch": "rgba(255,255,255,.3)" },
+    "wash": ["#FBD3B0", "#F7C9A0", "#D9E3B8", "#FFE6CC", "#C9D9A4"]
+  },
+  "lavender": {
+    "ref": "poster pertemuan 37, 42 (ungu lavender + bunga pink)",
+    "vars": { "paper": "#F4ECF7", "primary": "#7B4368", "secondary": "#525052", "accent": "#7B4D58", "meet": "#7B4D58",
+              "bism": "#832599", "muted": "#7A4368", "text": "#4A3A48", "datenum": "#525052", "line": "#7A4368",
+              "arch": "rgba(155,91,150,.25)" },
+    "wash": ["#E2CDEB", "#F3D2E0", "#D9C6EE", "#F7DCE6", "#CDB4E0"]
+  },
+  "rose": {
+    "ref": "poster pertemuan 43, 54 (dusty rose / maroon)",
+    "vars": { "paper": "#FFF6EE", "primary": "#652A35", "secondary": "#865D63", "accent": "#B4575D", "meet": "#642C33",
+              "bism": "#652A35", "muted": "#91645F", "text": "#5A2A30", "datenum": "#B4575D", "line": "#7A4A55",
+              "arch": "rgba(134,70,80,.18)" },
+    "wash": ["#F0C9C4", "#F6DDD5", "#E6BDBE", "#FBE8E0", "#EDC0BE"]
+  },
+  "biru": {
+    "ref": "poster pertemuan 44 (biru watercolor + bunga biru)",
+    "vars": { "paper": "#E4F0F5", "primary": "#1F2A44", "secondary": "#333D4D", "accent": "#1F2A44", "meet": "#1F2A44",
+              "bism": "#1F5788", "muted": "#2B3F66", "text": "#1F2A44", "datenum": "#1F2A44", "line": "#2B3F66",
+              "arch": "rgba(255,255,255,.35)" },
+    "wash": ["#B3CDE4", "#C3DEE7", "#9DBEE0", "#D6E7F1", "#8FB3DA"]
+  },
+  "mocca": {
+    "ref": "poster pertemuan 38, 45 (mocca / nude + bunga coklat)",
+    "vars": { "paper": "#F1E7E0", "primary": "#4A4439", "secondary": "#5A3724", "accent": "#5A3724", "meet": "#5A3724",
+              "bism": "#685141", "muted": "#6B5541", "text": "#3E3428", "datenum": "#8A6A1A", "line": "#5A4A3A",
+              "arch": "rgba(255,255,255,.35)" },
+    "wash": ["#E3C6A6", "#D6B08A", "#EBD9C9", "#F3E3D3", "#C9A07A"]
+  },
+  "blush": {
+    "ref": "poster pertemuan 46, 51 (pink blush + sakura / bunga merah)",
+    "vars": { "paper": "#FBE9EC", "primary": "#902120", "secondary": "#A3514C", "accent": "#A33A3A", "meet": "#A33A3A",
+              "bism": "#A85D63", "muted": "#9C494A", "text": "#6E2424", "datenum": "#A33A3A", "line": "#7A4A45",
+              "arch": "rgba(165,84,83,.2)" },
+    "wash": ["#F6C5CC", "#EEC0B8", "#F9D7E0", "#E8D4F0", "#BFE6EA"]
+  },
+  "abu": {
+    "ref": "poster INFO KAJIAN (pengumuman libur) - abu-abu + asap",
+    "vars": { "paper": "#E6E6E6", "primary": "#5F8A6C", "secondary": "#6B8F76", "accent": "#6B8F76", "meet": "#5F8A6C",
+              "bism": "#5F8A6C", "muted": "#555555", "text": "#333333", "datenum": "#5F8A6C", "line": "#555555",
+              "arch": "rgba(255,255,255,.35)" },
+    "wash": ["#D0D0D0", "#BDBDBD", "#F2F2F2", "#C8C8C8", "#DADADA"]
+  }
+}

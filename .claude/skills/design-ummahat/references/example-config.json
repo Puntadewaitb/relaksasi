@@ -1,0 +1,15 @@
+{
+  "theme": "mint",
+  "seed": 52,
+  "pertemuan": 55,
+  "tanggal": { "nama_hari": "JUM’AT", "hari": "18", "bulan": "DESEMBER", "tahun": "2026" },
+  "waktu": "07.30 - 09.30",
+  "tempat": ["Masjid Al-Fatih", "KAF Beji, Lantai 3"],
+  "pemateri": "USTADZ ABDUL KHOIR RAHMAT, LC.",
+  "kitab": "MUKHTASAR MINHAJUL QASHIDIN",
+  "penulis": "Karya Al-Imam Ibnu Qudamah Al-Maqdisi",
+  "narahubung": { "nama": "Mbak Shofa", "telp": "0896-7788-7565" },
+  "photo": null,
+  "photo_mode": "clip",
+  "logo_badge": true
+}
