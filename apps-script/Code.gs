@@ -1,4 +1,8 @@
 /**
+ * @OnlyCurrentDoc  Batasi akses script HANYA ke Sheet ini (bukan semua spreadsheet di Drive pemilik).
+ */
+
+/**
  * Relaksasi Homecare — backend Google Apps Script
  * -------------------------------------------------
  * Pasang sebagai script yang TERIKAT ke Google Sheet (Extensions → Apps Script),
@@ -72,6 +76,7 @@ const DEFAULTS = {
     ['maks_hari_ke_depan', 30, 'Batas tanggal booking ke depan'],
     ['wilayah', 'Depok,Citayam,Bojonggede,Sawangan,Cilodong,Cinere,Lainnya (sekitar)', 'Pisahkan dengan koma'],
     ['batas_booking_per_wa_per_hari', 3, 'Anti-spam per nomor WA'],
+    ['batas_booking_online_per_hari', 15, 'Maks booking online baru per hari (semua nomor). Lewat batas → diarahkan ke WhatsApp'],
     ['email_notifikasi', '', 'Isi email untuk notifikasi pesanan baru (kosongkan bila tidak perlu)'],
     ['nama_brand', 'Relaksasi Homecare', ''],
     ['google_rating', 5, 'Rating di Google Maps (update manual)'],
@@ -220,7 +225,24 @@ function jsonError(err) {
 // API
 // ============================================================
 
+const CONFIG_CACHE_KEY = 'cfg:v1';
+const CONFIG_CACHE_SEC = 60; // perubahan di Sheet terlihat di web maks ±1 menit
+
+/** Respons config di-cache 60 detik: mengurangi beban & risiko habisnya kuota Apps Script akibat request beruntun. */
 function apiConfig() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get(CONFIG_CACHE_KEY);
+  if (hit) return JSON.parse(hit);
+  const out = buildConfig();
+  try { cache.put(CONFIG_CACHE_KEY, JSON.stringify(out), CONFIG_CACHE_SEC); } catch (_) { /* >100KB: lewati cache */ }
+  return out;
+}
+
+function clearConfigCache() {
+  CacheService.getScriptCache().remove(CONFIG_CACHE_KEY);
+}
+
+function buildConfig() {
   const set = readPengaturan();
   const today = todayStr();
   const usage = promoUsage(readPesanan());
@@ -313,6 +335,10 @@ function apiBooking(b) {
     }).length;
     if (todayCount >= set.batas_booking_per_wa_per_hari) throw userError('Batas pemesanan harian untuk nomor ini tercapai. Hubungi kami via WhatsApp.');
 
+    // Batas global per hari: membatasi dampak spam/slot-exhaustion dengan nomor WA acak.
+    const todayAll = pesanan.filter(function (r) { return r.waktu_pesan_tgl === today; }).length;
+    if (todayAll >= set.batas_booking_online_per_hari) throw userError('Kuota booking online hari ini sudah penuh. Silakan booking langsung via WhatsApp.');
+
     const busy = busyIntervals(tanggal, pesanan, readLibur(), set);
     if (busy.some(function (iv) { return start < iv[1] && end > iv[0]; })) {
       throw userError('Maaf, jam tersebut baru saja terisi. Silakan pilih jam lain.');
@@ -354,6 +380,7 @@ function apiBooking(b) {
     appendObject(sh, row);
     SpreadsheetApp.flush();
 
+    clearConfigCache(); // kuota promo bisa berubah
     notifyOwner(set, row);
 
     return {
@@ -577,6 +604,7 @@ function readPengaturan() {
     maks_hari_ke_depan: Math.max(1, toNum(raw.maks_hari_ke_depan) || 30),
     wilayah: String(raw.wilayah || '').split(',').map(function (s) { return s.trim(); }).filter(String),
     batas_booking_per_wa_per_hari: Math.max(1, toNum(raw.batas_booking_per_wa_per_hari) || 3),
+    batas_booking_online_per_hari: Math.max(1, toNum(raw.batas_booking_online_per_hari) || 15),
     email_notifikasi: String(raw.email_notifikasi || '').trim(),
     nama_brand: String(raw.nama_brand || 'Relaksasi Homecare').trim(),
     google_rating: Math.min(5, Math.max(0, toNum(raw.google_rating))),
@@ -666,10 +694,18 @@ function safeCell(v) {
 }
 
 function rateLimit(bucket, max, windowSec) {
-  const cache = CacheService.getScriptCache();
-  const key = 'rl:' + bucket + ':' + Math.floor(Date.now() / 1000 / windowSec);
-  const n = Number(cache.get(key) || 0) + 1;
-  cache.put(key, String(n), windowSec + 5);
+  // Read-modify-write di bawah lock agar burst paralel tidak bisa melewati batas.
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) throw userError('Server sibuk, coba lagi sebentar.');
+  let n;
+  try {
+    const cache = CacheService.getScriptCache();
+    const key = 'rl:' + bucket + ':' + Math.floor(Date.now() / 1000 / windowSec);
+    n = Number(cache.get(key) || 0) + 1;
+    cache.put(key, String(n), windowSec + 5);
+  } finally {
+    lock.releaseLock();
+  }
   if (n > max) throw userError('Terlalu banyak permintaan. Coba lagi beberapa menit lagi atau pesan via WhatsApp.');
 }
 
