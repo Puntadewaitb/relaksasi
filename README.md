@@ -87,7 +87,7 @@ Harga normal paket (`jenis = paket`) dan harga satuan per bagian (`jenis = item`
 
 Kolom `jenis`: `paket` (single), `couple` (2 orang, harga per pasangan), `item` (bagian untuk Custom).
 Kolom `wa` (opsional): nomor WhatsApp tujuan booking paket itu (format 62…). Kosong = nomor utama di `config.js`.
-Default: paket Couple → 6283166366158, lainnya → nomor utama.
+Default: semua kosong → semua booking ke nomor utama (0831-6636-6158).
 
 ### Tab `Pesanan`
 Setiap booking masuk sebagai baris baru dengan status `Baru`. Ubah status ke `Dikonfirmasi` / `Selesai` / `Batal`.

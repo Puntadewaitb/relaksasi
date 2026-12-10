@@ -4,8 +4,8 @@
  */
 window.APP_CONFIG = {
   BRAND: 'Relaksasi Homecare',
-  WA_NUMBER: '6281283187310', // format 62xxx, tanpa + / spasi
-  WA_DISPLAY: '0812-8318-7310',
+  WA_NUMBER: '6283166366158', // format 62xxx, tanpa + / spasi
+  WA_DISPLAY: '0831-6636-6158',
 
   // URL Web App Apps Script (berakhiran /exec). Kosongkan → mode "WhatsApp saja" (tanpa rekap Sheet).
   API_URL: 'https://script.google.com/macros/s/AKfycbyFAJWD0C6O14t3vY6C019xrYiMaZQCZtc6_y96UnT_h5oKBwmDuoH20MTMDx9lIV0Bmg/exec',
