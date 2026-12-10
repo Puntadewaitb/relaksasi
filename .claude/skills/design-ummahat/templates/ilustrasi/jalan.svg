@@ -1,0 +1,34 @@
+      <rect width="560" height="690" fill="url(#sky)"/>
+      <!-- bukit/taman kiri-kanan -->
+      <g filter="url(#b8)">
+        <path d="M 0 400 C 120 380 200 420 262 470 L 0 690 Z" fill="#CFDDBA" opacity=".9"/>
+        <path d="M 560 390 C 440 380 360 420 298 470 L 560 690 Z" fill="#C3D6AE" opacity=".9"/>
+        <circle cx="70" cy="520" r="26" fill="#F3C7D9"/><circle cx="130" cy="600" r="20" fill="#E9B6D2"/>
+        <circle cx="490" cy="510" r="24" fill="#EBC2DA"/><circle cx="440" cy="610" r="18" fill="#F6D9E6"/>
+      </g>
+      <!-- pintu cahaya di ujung jalan -->
+      <circle cx="280" cy="380" r="150" fill="#FFFDF4" opacity=".85" filter="url(#b8)"/>
+      <path d="M 238 470 L 238 330 A 42 42 0 0 1 322 330 L 322 470 Z" fill="#FFFEF8"/>
+      <path d="M 238 470 L 238 330 A 42 42 0 0 1 322 330 L 322 470 Z" fill="none" stroke="var(--accent)" stroke-opacity=".35" stroke-width="4"/>
+      <!-- jalan -->
+      <path d="M 244 470 L 316 470 C 360 560 420 620 470 690 L 90 690 C 140 620 200 560 244 470 Z" fill="#FBEFEA"/>
+      <path d="M 244 470 C 200 560 140 620 90 690 M 316 470 C 360 560 420 620 470 690" stroke="var(--accent)" stroke-opacity=".25" stroke-width="3" fill="none"/>
+      <!-- jejak langkah kecil -->
+      <g fill="var(--accent)" opacity=".28">
+        <ellipse cx="262" cy="660" rx="9" ry="15"/><ellipse cx="296" cy="628" rx="8" ry="14"/><ellipse cx="270" cy="598" rx="7" ry="12"/>
+      </g>
+      <ellipse cx="292" cy="584" rx="78" ry="9" fill="var(--silhouette)" opacity=".22" filter="url(#b3)"/>
+      <!-- ibu & anak berjalan, dari belakang -->
+      <g transform="translate(262 580) scale(.38)" fill="var(--silhouette)" filter="url(#b3)">
+        <path d="M -150 0 C -158 -60 -170 -112 -172 -150 L 172 -150 C 170 -112 158 -60 150 0 Z" opacity=".85"/>
+        <path d="M 0 -440 C -48 -440 -74 -406 -76 -360 C -78 -328 -92 -306 -118 -288
+          C -158 -262 -180 -210 -186 -150 C -188 -120 -182 -96 -172 -82 C -112 -68 -52 -64 0 -64
+          C 52 -64 112 -68 172 -82 C 182 -96 188 -120 186 -150 C 180 -210 158 -262 118 -288
+          C 92 -306 78 -328 76 -360 C 74 -406 48 -440 0 -440 Z"/>
+      </g>
+      <g transform="translate(338 582) scale(.44)" fill="var(--silhouette)" opacity=".8" filter="url(#b3)">
+        <path d="M -60 0 C -62 -80 -56 -146 -36 -184 C -24 -202 24 -202 36 -184 C 56 -146 62 -80 60 0 Z"/>
+        <circle cx="0" cy="-226" r="42"/>
+      </g>
+      <!-- tangan bergandengan -->
+      <path d="M 322 530 C 314 536 308 538 300 537" stroke="var(--silhouette)" stroke-width="6" stroke-linecap="round" fill="none" opacity=".8"/>

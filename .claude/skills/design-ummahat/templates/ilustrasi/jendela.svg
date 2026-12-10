@@ -1,0 +1,32 @@
+      <rect width="560" height="690" fill="url(#sky)"/>
+      <!-- taman di luar jendela, blur -->
+      <g filter="url(#b8)" opacity=".75">
+        <ellipse cx="70" cy="560" rx="150" ry="110" fill="#C9D9B4"/>
+        <ellipse cx="500" cy="540" rx="170" ry="120" fill="#BFD3AE"/>
+        <ellipse cx="300" cy="600" rx="220" ry="80" fill="#D8E3C6"/>
+        <circle cx="120" cy="470" r="38" fill="#F3C7D9"/><circle cx="455" cy="455" r="30" fill="#E9B6D2"/>
+        <circle cx="400" cy="520" r="24" fill="#F6D9E6"/><circle cx="40" cy="420" r="26" fill="#EBC2DA"/>
+      </g>
+      <rect width="560" height="690" fill="url(#sun)"/>
+      <!-- kusen -->
+      <g stroke="#fff" stroke-opacity=".85" stroke-width="9" fill="none">
+        <line x1="280" y1="0" x2="280" y2="690"/><line x1="0" y1="300" x2="560" y2="300"/>
+      </g>
+      <!-- sinar -->
+      <g opacity=".35" filter="url(#b8)">
+        <polygon points="330,0 420,0 250,690 120,690" fill="#fff"/>
+        <polygon points="450,0 500,0 380,690 300,690" fill="#fff"/>
+      </g>
+      <!-- siluet ummahat duduk, dari belakang (khimar panjang) -->
+      <g transform="translate(236 690) scale(.84)" filter="url(#b3)" opacity=".93">
+        <path d="M -205 0 C -200 -60, -190 -112, -172 -150 L 172 -150 C 190 -112, 200 -60, 205 0 Z" fill="var(--silhouette)" opacity=".8"/>
+        <path fill="var(--silhouette)" d="M 0 -440 C -48 -440 -74 -406 -76 -360 C -78 -328 -92 -306 -118 -288
+          C -158 -262 -180 -210 -186 -150 C -188 -120 -182 -96 -172 -82 C -112 -68 -52 -64 0 -64
+          C 52 -64 112 -68 172 -82 C 182 -96 188 -120 186 -150 C 180 -210 158 -262 118 -288
+          C 92 -306 78 -328 76 -360 C 74 -406 48 -440 0 -440 Z"/>
+      </g>
+      <!-- anak, duduk bersandar ke ibunya -->
+      <g transform="translate(436 690) rotate(-5) scale(.9)" fill="var(--silhouette)" opacity=".8" filter="url(#b3)">
+        <path d="M -60 0 C -62 -80 -56 -146 -36 -184 C -24 -202 24 -202 36 -184 C 56 -146 62 -80 60 0 Z"/>
+        <circle cx="0" cy="-226" r="42"/>
+      </g>

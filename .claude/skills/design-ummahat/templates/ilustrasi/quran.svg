@@ -1,0 +1,35 @@
+      <rect width="560" height="690" fill="url(#sky)"/>
+      <rect width="560" height="690" fill="url(#sun)"/>
+      <!-- sinar dari atas -->
+      <g opacity=".45" filter="url(#b8)">
+        <polygon points="230,0 330,0 400,520 160,520" fill="#fff"/>
+      </g>
+      <!-- halo di belakang mushaf -->
+      <circle cx="280" cy="470" r="210" fill="#FFFDF7" opacity=".75" filter="url(#b8)"/>
+      <!-- bunga blur di bawah -->
+      <g filter="url(#b8)" opacity=".7">
+        <ellipse cx="60" cy="660" rx="140" ry="70" fill="#D8E3C6"/><ellipse cx="510" cy="650" rx="150" ry="80" fill="#C9D9B4"/>
+        <circle cx="90" cy="610" r="30" fill="#F3C7D9"/><circle cx="470" cy="600" r="26" fill="#E9B6D2"/><circle cx="520" cy="560" r="18" fill="#F6D9E6"/>
+      </g>
+      <!-- rehal -->
+      <g stroke="var(--silhouette)" stroke-width="18" stroke-linecap="round" opacity=".88">
+        <line x1="175" y1="672" x2="372" y2="500"/><line x1="385" y1="672" x2="188" y2="500"/>
+      </g>
+      <!-- mushaf terbuka -->
+      <g transform="translate(280 520)">
+        <path d="M 0 22 C -60 -2 -140 -6 -205 14 L -198 -2 C -135 -26 -60 -22 0 6 C 60 -22 135 -26 198 -2 L 205 14 C 140 -6 60 -2 0 22 Z" fill="var(--primary)"/>
+        <path d="M 0 6 C -55 -24 -130 -30 -196 -10 L -184 -150 C -120 -170 -50 -164 0 -132 Z" fill="#FFF9F1" stroke="var(--primary)" stroke-opacity=".35" stroke-width="3"/>
+        <path d="M 0 6 C 55 -24 130 -30 196 -10 L 184 -150 C 120 -170 50 -164 0 -132 Z" fill="#FFF6EC" stroke="var(--primary)" stroke-opacity=".35" stroke-width="3"/>
+        <path d="M 0 -132 L 0 6" stroke="#E7D3C8" stroke-width="3"/>
+        <g stroke="var(--accent)" stroke-opacity=".55" stroke-width="3.5" stroke-linecap="round" fill="none">
+          <path d="M -160 -126 C -115 -138 -70 -134 -30 -116"/><path d="M -162 -100 C -117 -112 -72 -108 -30 -90"/>
+          <path d="M -164 -74 C -119 -86 -74 -82 -30 -64"/><path d="M -166 -48 C -121 -60 -76 -56 -30 -38"/>
+          <path d="M 160 -126 C 115 -138 70 -134 30 -116"/><path d="M 162 -100 C 117 -112 72 -108 30 -90"/>
+          <path d="M 164 -74 C 119 -86 74 -82 30 -64"/><path d="M 166 -48 C 121 -60 76 -56 30 -38"/>
+        </g>
+      </g>
+      <!-- partikel cahaya -->
+      <g fill="#fff">
+        <circle cx="150" cy="250" r="5" opacity=".9"/><circle cx="400" cy="220" r="4" opacity=".8"/><circle cx="330" cy="150" r="3" opacity=".9"/>
+        <circle cx="210" cy="170" r="3" opacity=".7"/><circle cx="440" cy="320" r="5" opacity=".7"/><circle cx="110" cy="360" r="3" opacity=".8"/>
+      </g>

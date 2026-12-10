@@ -1,0 +1,29 @@
+      <rect width="560" height="690" fill="url(#sky)"/>
+      <rect width="560" height="690" fill="url(#sun)"/>
+      <g filter="url(#b8)" opacity=".7">
+        <ellipse cx="280" cy="690" rx="320" ry="90" fill="#D8E3C6"/>
+      </g>
+      <!-- tangkai -->
+      <g stroke="#7E9F6E" stroke-width="7" fill="none" stroke-linecap="round">
+        <path d="M 150 690 C 150 600 160 500 150 430"/>
+        <path d="M 280 690 C 282 560 276 420 280 300"/>
+        <path d="M 410 690 C 410 610 400 540 412 490"/>
+      </g>
+      <!-- daun -->
+      <g fill="#9BB98A" opacity=".95">
+        <path d="M 150 600 C 100 580 80 540 84 500 C 120 520 148 556 150 600 Z"/>
+        <path d="M 280 560 C 330 530 350 480 344 440 C 306 466 282 506 280 560 Z"/>
+        <path d="M 280 640 C 230 616 214 576 218 540 C 254 560 276 596 280 640 Z"/>
+        <path d="M 410 620 C 456 600 474 566 470 530 C 436 548 414 580 410 620 Z"/>
+      </g>
+      <!-- kuncup/bunga tulip -->
+      <g transform="translate(150 436)"><path d="M 0 0 C -44 -8 -54 -72 -34 -108 L -16 -76 L 0 -118 L 16 -76 L 34 -108 C 54 -72 44 -8 0 0 Z" fill="#E9A7C6"/><path d="M 0 0 C -20 -20 -20 -80 0 -118 C 20 -80 20 -20 0 0 Z" fill="#F4C3DA" opacity=".8"/></g>
+      <g transform="translate(280 306)"><path d="M 0 0 C -52 -10 -62 -84 -40 -126 L -19 -88 L 0 -138 L 19 -88 L 40 -126 C 62 -84 52 -10 0 0 Z" fill="var(--accent)"/><path d="M 0 0 C -24 -24 -24 -94 0 -138 C 24 -94 24 -24 0 0 Z" fill="#B65AAE" opacity=".8"/></g>
+      <g transform="translate(412 496)"><path d="M 0 0 C -40 -8 -50 -66 -31 -98 L -14 -70 L 0 -108 L 14 -70 L 31 -98 C 50 -66 40 -8 0 0 Z" fill="#C9A3D6"/><path d="M 0 0 C -18 -18 -18 -72 0 -108 C 18 -72 18 -18 0 0 Z" fill="#DCC2E6" opacity=".85"/></g>
+      <!-- label -->
+      <g font-family="Caveat" font-weight="700" font-size="44" fill="var(--primary)" text-anchor="middle">
+        <text x="150" y="292">pribadi</text>
+        <text x="280" y="140">istri</text>
+        <text x="412" y="354">ibu</text>
+      </g>
+      <g fill="#fff"><circle cx="90" cy="200" r="4"/><circle cx="470" cy="180" r="5"/><circle cx="380" cy="110" r="3"/><circle cx="200" cy="120" r="3"/></g>

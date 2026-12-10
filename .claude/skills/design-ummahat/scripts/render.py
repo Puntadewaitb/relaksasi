@@ -70,6 +70,9 @@ def build_pesan(cfg):
         "__TAG__": e("tag", "SAVE THE DATE"), "__EVENT__": e("acara"),
         "__WHEN__": e("waktu"), "__WHERE__": e("tempat"), "__ORG__": e("penyelenggara"),
         "__SEED__": str(int(cfg.get("seed", 11))),
+        "__ILLUSTRATION__": (SKILL / "templates/ilustrasi" / f"{cfg.get('ilustrasi', 'jendela')}.svg").read_text(),
+        "__TEXT_TOP__": str(int(cfg.get("text_top", 940))),
+        "__HOOK_SIZE__": str(int(cfg.get("hook_size", 132))),
         "__LOGO__": to_url(cfg.get("logo") or SKILL / "assets/logo-rumah-rihlah-ilmu-ummahat.png"),
     }
     html = (SKILL / "templates/flyer-pesan.html").read_text()
