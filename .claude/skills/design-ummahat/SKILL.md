@@ -13,8 +13,10 @@ Sumber gaya: 17 poster "Kajian Dua Pekanan" (pertemuan 30–54, Jul 2025 – Des
 |---|---|
 | `assets/logo-posku-alfatih-ummahat.png` | Logo POSKU Al-Fatih Beji Ummahat (transparan, emas+hitam). Hanya untuk background terang; di bg gelap taruh di badge lingkaran putih. |
 | `assets/bismillah-mask.png` | Kaligrafi Bismillah sebagai **mask** (alpha) — warnanya diikutkan tema (`--bism`) lewat CSS `mask`. |
+| `assets/logo-rumah-rihlah-ilmu-ummahat.png` | Logo RUMAH – Rihlah Ilmu Ummahat (ungu/pink, transparan; diekstrak dari flyer, ada sedikit halo → template memberi glow putih lembut di belakangnya). |
 | `assets/whatsapp.svg` | Ikon WA line (currentColor) untuk footer narahubung. |
-| `assets/fonts/` | Open Sans 400/700/800, Abhaya Libre 800, Quicksand 500/600/700 (OFL). |
+| `assets/fonts/` | Open Sans 400/700/800, Abhaya Libre 800, Quicksand 500/600/700, Caveat 600/700, Lora Italic 500/600, League Spartan 600/800 (OFL). |
+| `templates/flyer-pesan.html` | Flyer "satu pesan" (mode `pesan`). |
 | `templates/poster.html` | Template 1080×1920 (dibangun JS dari config). |
 | `references/themes.json` | 10 tema warna hasil sampling poster asli. |
 | `references/example-config.json`, `example-info.json` | Contoh config poster kajian & poster pengumuman. |
@@ -74,6 +76,7 @@ Sumber gaya: 17 poster "Kajian Dua Pekanan" (pertemuan 30–54, Jul 2025 – Des
 
 - **Kajian rutin** (`mode: "kajian"`, default) — lihat `example-config.json`.
 - **Info / pengumuman** (`mode: "info"`) — judul `INFO` + `KAJIAN`, headline besar, sub, tag kotak (mis. "Informasi Penting !"), body teks. Tema `abu`. Lihat `example-info.json`.
+- **Flyer pesan / renungan** (`mode: "pesan"`) — prinsip: **satu flyer satu pesan**, sedikit teks, yang sampai "rasanya". Struktur: bismillah + eyebrow kecil → ilustrasi jendela arch dengan siluet ummahat & anak dari belakang (cahaya lembut, taman blur) → hook tulisan tangan (Caveat 132px) → 1 pesan inti (Lora Italic, 2+2 baris) → kartu info singkat (tag SAVE THE DATE, nama acara, waktu, tempat) + logo RUMAH. Background kertas lecek + wash ungu/pink (diambil dari flyer Rihlah). Tema: `rihlah` (default), `sage`, `biru`. Field: `hook, pesan, pesan2, eyebrow, eyebrow_sub, tag, acara, waktu, tempat, penyelenggara, logo, seed`. Pakai `\n` untuk pindah baris. Contoh: `references/example-pesan.json`. Maks ±25 kata untuk pesan; sisanya taruh di caption WA/IG, bukan di flyer.
 - **Gaya lama 2025 (pertemuan 30)**: info dalam 3 kotak kuning terpisah (Lokasi / Hari-Tanggal / Waktu) dan nama pemateri di pita kuning brush — kalau diminta, edit HTML hasil `--html`.
 
 ## Aturan

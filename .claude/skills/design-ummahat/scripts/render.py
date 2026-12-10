@@ -46,8 +46,44 @@ def to_url(p):
     return pathlib.Path(p).expanduser().resolve().as_uri()
 
 
+PESAN_THEMES = {
+    # dari flyer "Rihlah Ilmu & Ukhuwah Ummahat" + logo RUMAH
+    "rihlah": {"paper": "#EBC6BF", "primary": "#6E1F6E", "accent": "#8E2C86", "text": "#4A1D47",
+               "muted": "#7A4A70", "silhouette": "#4E1A4C", "wash1": "#C9A3D6", "wash2": "#F2B9CF"},
+    "sage":   {"paper": "#E7EFE2", "primary": "#3F6150", "accent": "#5E8A70", "text": "#2E4A3C",
+               "muted": "#5E7A68", "silhouette": "#2F4A3E", "wash1": "#BFD8B8", "wash2": "#F3D9C6"},
+    "biru":   {"paper": "#E3EDF4", "primary": "#1F3D66", "accent": "#2F5C8F", "text": "#1F2A44",
+               "muted": "#4A5E80", "silhouette": "#1F2E4A", "wash1": "#B6CDE6", "wash2": "#E8D3E6"},
+}
+
+
+def build_pesan(cfg):
+    """Flyer 1 pesan utama + info acara singkat (templates/flyer-pesan.html)."""
+    import html as H
+    import re
+    theme = dict(PESAN_THEMES[cfg.get("theme", "rihlah")])
+    theme.update(cfg.get("theme_override", {}))
+    e = lambda k, d="": H.escape(str(cfg.get(k, d))).replace("\n", "<br>")
+    rep = {
+        "__HOOK__": e("hook"), "__MSG__": e("pesan"), "__MSG2__": e("pesan2"),
+        "__EYEBROW__": e("eyebrow"), "__EYEBROW_SUB__": e("eyebrow_sub"),
+        "__TAG__": e("tag", "SAVE THE DATE"), "__EVENT__": e("acara"),
+        "__WHEN__": e("waktu"), "__WHERE__": e("tempat"), "__ORG__": e("penyelenggara"),
+        "__SEED__": str(int(cfg.get("seed", 11))),
+        "__LOGO__": to_url(cfg.get("logo") or SKILL / "assets/logo-rumah-rihlah-ilmu-ummahat.png"),
+    }
+    html = (SKILL / "templates/flyer-pesan.html").read_text()
+    html = html.replace("__FONTS__", (SKILL / "assets/fonts").as_uri()).replace("__ASSETS__", (SKILL / "assets").as_uri())
+    for k, v in rep.items():
+        html = html.replace(k, v)
+    html = re.sub(r"var\(--([a-z0-9]+)\)", lambda m: theme.get(m.group(1), m.group(0)), html)
+    return html
+
+
 def build(cfg_path):
     cfg = json.loads(pathlib.Path(cfg_path).read_text())
+    if cfg.get("mode") == "pesan":
+        return build_pesan(cfg)
     themes = json.loads((SKILL / "references/themes.json").read_text())
     merged = {**DEFAULTS, **cfg}
     name = merged.get("theme", "kuning")
