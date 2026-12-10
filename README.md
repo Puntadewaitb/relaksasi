@@ -28,7 +28,7 @@ Kalau `API_URL` kosong atau Apps Script tidak bisa dihubungi, web tetap jalan da
 ## Setup (sekali saja, ±10 menit)
 
 ### 1. Google Sheet + Apps Script
-1. Buka Sheet kamu (link `https://share.google/crj2fhpAFvKoX5nKH`) atau buat Sheet baru.
+1. Buka Google Sheet yang dipakai untuk booking (atau buat Sheet baru).
    Pastikan share Sheet **Restricted** (jangan "Anyone with the link"), karena berisi data pelanggan.
 2. Menu **Extensions → Apps Script**. Hapus isi `Code.gs` bawaan, lalu tempel isi `apps-script/Code.gs` dari repo ini. Simpan.
 3. Pilih fungsi **`setup`** → **Run** → izinkan akses (Review permissions). Tab berikut akan dibuat lengkap dengan data awal:
@@ -117,10 +117,15 @@ Jam buka/tutup, interval slot, jeda perjalanan antar pesanan, batas booking ke d
 | Formula / CSV injection ke Sheet (CWE-1236) | `safeCell()` menambah `'` pada nilai yang diawali `= + - @ \t \r \|` |
 | Kebocoran data pelanggan | Sheet privat; endpoint `slots` hanya mengembalikan rentang jam, tanpa nama/alamat; `config` tidak pernah mengirim kode voucher |
 | Brute force kode voucher | Rate limit global 30 cek/menit (`CacheService`) |
-| Spam booking | Honeypot field, validasi server (wilayah, slot, rentang tanggal, format WA), batas per nomor WA per hari, rate limit global 30 booking/10 menit |
+| Spam booking / slot exhaustion (CWE-799, WSTG-BUSL-05) | Honeypot, validasi server, batas per nomor WA per hari, **batas booking online global per hari** (`batas_booking_online_per_hari`, default 15 → selebihnya diarahkan ke WA), rate limit global 30 booking/10 menit |
+| Rate limit dilewati lewat request paralel (race) | Counter rate limit di-update di bawah `LockService` |
+| Kuota Apps Script habis karena request beruntun | Respons `config` di-cache 60 detik (`CacheService`); cache dibersihkan setiap ada booking baru |
+| Akses script berlebih ke Drive pemilik | Anotasi `@OnlyCurrentDoc`: script hanya bisa membuka Sheet ini |
 | Double booking (race condition) | `LockService` + cek ulang bentrok jadwal di dalam lock |
 | XSS dari isi Sheet | Front-end membangun DOM dengan `textContent` (tanpa `innerHTML`) + CSP ketat di `index.html` |
 | Bocor detail error | Error tak terduga hanya dicatat di log Apps Script; ke klien dikirim pesan generik |
+
+Risiko yang diterima (tidak bisa/tidak sepadan dimitigasi di GitHub Pages): halaman bisa di-iframe (GitHub Pages tidak bisa set `X-Frame-Options`/`frame-ancestors`; tidak ada aksi sensitif), endpoint `slots` menunjukkan jam sibuk (tanpa data pribadi), Google Fonts memuat dari server Google.
 
 Endpoint Apps Script memang publik (anonim). Rate limit-nya global karena Apps Script tidak bisa melihat IP pengunjung. Kalau suatu saat kena spam berat, opsi lanjutan: Cloudflare Turnstile (gratis) di depan form.
 

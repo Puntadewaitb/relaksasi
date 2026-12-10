@@ -529,7 +529,12 @@
     $('successWa').focus();
   }
 
-  function showError(msg) { var e = $('formError'); e.textContent = msg; e.hidden = !msg; }
+  function showError(msg, waHref) {
+    var e = clear($('formError'));
+    if (msg) e.appendChild(document.createTextNode(msg));
+    if (waHref) { e.appendChild(document.createTextNode(' ')); e.appendChild(h('a', { href: waHref, target: '_blank', rel: 'noopener', text: 'Kirim via WhatsApp saja →' })); }
+    e.hidden = !msg;
+  }
 
   function onSubmit(ev) {
     ev.preventDefault();
@@ -549,7 +554,7 @@
     var btn = $('submitBtn'); btn.disabled = true; btn.textContent = 'Mengirim…';
     apiPost(b).then(function (res) {
       if (!res.ok) {
-        showError(res.error || 'Booking gagal.');
+        showError(res.error || 'Booking gagal.', waLink(waMessage(b, localSummary), c.wa));
         if (/terisi/i.test(res.error || '')) { delete state.busyCache[b.tanggal]; onDateChange(); }
         return;
       }
