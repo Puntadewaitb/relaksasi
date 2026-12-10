@@ -44,7 +44,7 @@ Kalau `API_URL` kosong atau Apps Script tidak bisa dihubungi, web tetap jalan da
 ### 2. GitHub Pages
 1. Merge branch ini ke `main`.
 2. Repo **Settings → Pages** → Source: *Deploy from a branch* → `main` / `(root)` → Save.
-3. Situs akan live di `https://puntadewaitb.github.io/relaksasi/` (1–2 menit).
+3. Situs akan live di `https://pijat-bugar.my.id/` (custom domain, file `CNAME`). Cadangan: `https://puntadewaitb.github.io/relaksasi/` otomatis redirect ke domain.
    GitHub Pages gratis mensyaratkan repo **public**. Repo ini tidak menyimpan data rahasia apa pun.
 4. (Opsional) Domain sendiri: Settings → Pages → Custom domain, lalu centang *Enforce HTTPS*.
 
