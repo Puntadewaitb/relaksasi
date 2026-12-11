@@ -57,6 +57,13 @@ Kalau Sheet sudah di-setup sebelum ada layanan Couple:
    Ini menambah kolom `Harga.wa` & `Pesanan.terapis`, paket `PAKET15`, `COUPLE1/15/2`, dan promo `DES-P15`, `DES-C1/C15/C2`. Baris yang sudah ada tidak diubah; aman dijalankan ulang.
 3. **Deploy → Manage deployments → Edit → Version: New version → Deploy.**
 
+### Update program Des 2026 (Promo Pagi, Lulur, buka 08:00)
+1. Ganti isi `Code.gs` dengan versi terbaru → Save.
+2. Jalankan fungsi **`migrasiProgramPagi`** sekali (atau menu **Relaksasi → Update program: Promo Pagi, Lulur, buka 08:00**).
+   Ini menambah kolom `Promo.jam_mulai` / `jam_selesai`, promo `PAGI-P2` (Paket 2 Jam Rp100.000, jam mulai 08:00–09:30),
+   `SPESIAL-P1/P15/P2` (90/130/150rb tanpa batas tanggal), layanan `LULUR` (30 menit Rp50.000), dan mengubah `jam_buka` 09:00 → 08:00.
+3. **Deploy → Manage deployments → Edit → Version: New version → Deploy.**
+
 ## Kelola dari Google Sheet (tanpa edit kode)
 
 ### Tab `Promo`: tambah, perpanjang, atau ganti diskon
@@ -71,11 +78,14 @@ Kalau Sheet sudah di-setup sebelum ada layanan Couple:
 | `kode_voucher` | Kosong = promo otomatis. Diisi = hanya berlaku jika pelanggan memasukkan kode ini |
 | `kuota` | Kosong = tak terbatas. Angka = maksimal jumlah pemakaian (pesanan berstatus Batal tidak dihitung) |
 | `aktif` | `TRUE` / `FALSE` |
+| `jam_mulai` / `jam_selesai` | Opsional, format `HH:MM`. Promo hanya berlaku bila **jam mulai sesi** ≥ `jam_mulai` dan < `jam_selesai`. Kosong = berlaku sepanjang hari |
 
 Contoh kebutuhan sehari-hari:
 - **Perpanjang promo 8–12 Des sampai 20 Des**: ganti `selesai` di baris `DES-P1` & `DES-P2` jadi `2026-12-20`.
 - **Ganti promo**: set `aktif` promo lama ke `FALSE`, lalu tambah baris baru.
 - **Diskon 15% semua paket akhir pekan Natal**: `NATAL | Promo Natal | 2026-12-24 | 2026-12-27 | SEMUA | persen | 15 | | | TRUE`
+- **Promo pagi 08.00–10.00 ikut berlaku untuk sesi yang mulai jam 10:00**: ubah `jam_selesai` `PAGI-P2` jadi `10:30`.
+- **Promo pagi juga untuk Couple 2 Jam**: tambah baris `PAGI-C2 | … | COUPLE2 | harga_tetap | <harga> | … | 08:00 | 10:00`.
 - **Voucher pelanggan lama Rp20rb, 20 kuota**: isi `kode_voucher` = `PEGAL20`, `kuota` = `20`.
 
 Aturan: **diskon tidak bisa digabung**. Kalau ada beberapa promo yang cocok, sistem memakai yang potongannya paling besar.

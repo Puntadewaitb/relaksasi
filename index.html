@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Relaksasi Homecare — Pijat Relaksasi, Refleksi & Couple Homecare di Depok</title>
-  <meta name="description" content="Pijat relaksasi, refleksi & paket couple homecare untuk pria dan wanita (terapis sesuai gender), terapis datang ke rumah. Melayani Depok, Citayam & sekitarnya. Booking online atau via WhatsApp.">
+  <meta name="description" content="Pijat refleksi & full body homecare Depok untuk pria dan wanita (terapis sesuai gender). Free totok wajah, promo pagi Rp50rb/jam, free transport Depok–Citayam. Booking online atau via WhatsApp.">
   <meta name="theme-color" content="#0b2d6b">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; frame-src https://www.google.com; form-action 'none'; base-uri 'self'; object-src 'none'">
@@ -58,8 +58,9 @@
         <ul class="hero-points">
           <li>Terapis datang ke rumah</li>
           <li>Pria &amp; Wanita (terapis sesuai gender)</li>
+          <li><strong>Free Totok Wajah</strong> di setiap treatment</li>
           <li>Ada paket <strong>Couple</strong></li>
-          <li>Depok – Citayam &amp; sekitarnya</li>
+          <li>Depok – Citayam: <strong>free transport</strong></li>
           <li>Mulai <strong id="heroMulai">Rp90.000</strong></li>
           <li class="js-rating-li">★ <strong class="js-rating">5,0</strong> di Google (<span class="js-rating-count">25</span> ulasan)</li>
         </ul>
@@ -81,6 +82,8 @@
   <section id="paket" class="section">
     <div class="container">
       <h2 class="section-title">Pilih Paket</h2>
+      <div class="promo-jam" id="promoJam" hidden></div>
+      <p class="section-lead">Pijat full body · <strong>Free Totok Wajah</strong> di setiap treatment</p>
       <div class="paket-grid" id="paketGrid" aria-live="polite"></div>
       <div id="coupleBlock" hidden>
         <h3 class="sub-title"><span aria-hidden="true">♥</span> Paket Couple <small>harga per pasangan · nikmati pijat bersama pasangan</small></h3>
@@ -241,7 +244,7 @@
       <div class="area-card">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 1 7 7c0 5.2-7 13-7 13S5 14.2 5 9a7 7 0 0 1 7-7Zm0 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z" fill="currentColor"/></svg>
         <h3>Area Layanan</h3>
-        <p>Homecare: terapis yang datang ke rumahmu. Melayani wilayah <strong>Depok – Citayam &amp; sekitarnya</strong>. Di luar area? Tanyakan dulu lewat WhatsApp.</p>
+        <p>Homecare: terapis yang datang ke rumahmu. Wilayah <strong>Depok – Citayam: free transportasi</strong>. Di luar Depok – Citayam (±10–20 km) dikenakan biaya transport, tanyakan dulu lewat WhatsApp.</p>
         <p class="area-list" id="areaList"></p>
         <p class="area-addr"><strong class="js-maps-name"></strong><br><span class="js-maps-address"></span></p>
         <a class="btn btn-light js-maps-link" href="#" target="_blank" rel="noopener">Buka di Google Maps</a>
@@ -261,6 +264,8 @@
         <details><summary>Bagaimana cara bayar?</summary><p>Bayar di tempat setelah sesi selesai, tunai atau transfer/QRIS.</p></details>
         <details><summary>Bisa reschedule atau batal?</summary><p>Bisa. Kabari kami via WhatsApp minimal 2 jam sebelum jadwal.</p></details>
         <details><summary>Promo berlaku sampai kapan?</summary><p>Periode promo tertera di kartu paket. Harga yang tampil di form sudah otomatis memakai promo yang sedang berlaku.</p></details>
+        <details><summary>Bagaimana Promo Spesial jam pagi?</summary><p>Booking dengan jam mulai di dalam jam promo (lihat kotak Promo Spesial) dan pilih paket yang tertera. Di form, jam promo ditandai ⭐ dan harganya otomatis terpasang.</p></details>
+        <details><summary>Ada biaya transport?</summary><p>Gratis untuk wilayah Depok – Citayam. Di luar wilayah tersebut (±10–20 km) dikenakan biaya transport yang dikonfirmasi admin via WhatsApp.</p></details>
         <details><summary>Apakah melayani wanita?</summary><p>Ya. Kami melayani pria dan wanita, dengan terapis yang disesuaikan gender. Pilih preferensi terapis di form booking.</p></details>
         <details><summary>Bagaimana paket Couple?</summary><p>Paket Couple untuk 2 orang (pasangan) dalam satu kunjungan, harga tertera per pasangan. Terapis disesuaikan dengan gender masing-masing.</p></details>
         <details><summary>Layanan apa saja yang tersedia?</summary><p>Pijat kesehatan, relaksasi, dan refleksi. Kami tidak melayani permintaan di luar layanan tersebut.</p></details>

@@ -35,7 +35,7 @@ const HEADERS = {
   Pesanan: ['waktu_pesan', 'id_pesanan', 'status', 'nama', 'whatsapp', 'wilayah', 'alamat', 'tanggal', 'jam',
     'durasi_menit', 'paket', 'item_custom', 'harga_normal', 'promo_id', 'promo_nama', 'potongan', 'total',
     'kode_voucher', 'catatan', 'terapis'],
-  Promo: ['id', 'nama', 'mulai', 'selesai', 'berlaku_untuk', 'tipe', 'nilai', 'kode_voucher', 'kuota', 'aktif', 'keterangan'],
+  Promo: ['id', 'nama', 'mulai', 'selesai', 'berlaku_untuk', 'tipe', 'nilai', 'kode_voucher', 'kuota', 'aktif', 'keterangan', 'jam_mulai', 'jam_selesai'],
   Harga: ['kode', 'nama', 'jenis', 'harga_normal', 'durasi_menit', 'menit_paket1', 'menit_paket2', 'keterangan', 'urutan', 'aktif', 'wa'],
   Libur: ['tanggal', 'jam_mulai', 'jam_selesai', 'keterangan'],
   Pengaturan: ['kunci', 'nilai', 'keterangan'],
@@ -44,15 +44,20 @@ const HEADERS = {
 
 const DEFAULTS = {
   Promo: [
-    ['DES-P1', 'Promo 8–12 Des', '2026-12-08', '2026-12-12', 'PAKET1', 'harga_tetap', 90000, '', '', true, 'Harga promo Paket 1 Jam'],
-    ['DES-P2', 'Promo 8–12 Des', '2026-12-08', '2026-12-12', 'PAKET2', 'harga_tetap', 150000, '', '', true, 'Harga promo Paket 2 Jam'],
-    ['DES-P15', 'Promo 4–12 Des', '2026-12-04', '2026-12-12', 'PAKET15', 'harga_tetap', 130000, '', '', true, 'Harga promo Paket 1,5 Jam'],
-    ['DES-C1', 'Promo Couple 4–12 Des', '2026-12-04', '2026-12-12', 'COUPLE1', 'harga_tetap', 170000, '', '', true, 'Couple 1 Jam per pasangan'],
-    ['DES-C15', 'Promo Couple 4–12 Des', '2026-12-04', '2026-12-12', 'COUPLE15', 'harga_tetap', 250000, '', '', true, 'Couple 1,5 Jam per pasangan'],
-    ['DES-C2', 'Promo Couple 4–12 Des', '2026-12-04', '2026-12-12', 'COUPLE2', 'harga_tetap', 280000, '', '', true, 'Couple 2 Jam per pasangan'],
-    ['CONTOH-VCR', 'Voucher Pelanggan', '2026-12-01', '2027-01-31', 'SEMUA', 'nominal', 20000, 'PEGAL20', 20, false, 'Contoh voucher (aktifkan bila perlu)'],
+    ['DES-P1', 'Promo 8–12 Des', '2026-12-08', '2026-12-12', 'PAKET1', 'harga_tetap', 90000, '', '', true, 'Harga promo Paket 1 Jam', '', ''],
+    ['DES-P2', 'Promo 8–12 Des', '2026-12-08', '2026-12-12', 'PAKET2', 'harga_tetap', 150000, '', '', true, 'Harga promo Paket 2 Jam', '', ''],
+    ['DES-P15', 'Promo 4–12 Des', '2026-12-04', '2026-12-12', 'PAKET15', 'harga_tetap', 130000, '', '', true, 'Harga promo Paket 1,5 Jam', '', ''],
+    ['DES-C1', 'Promo Couple 4–12 Des', '2026-12-04', '2026-12-12', 'COUPLE1', 'harga_tetap', 170000, '', '', true, 'Couple 1 Jam per pasangan', '', ''],
+    ['DES-C15', 'Promo Couple 4–12 Des', '2026-12-04', '2026-12-12', 'COUPLE15', 'harga_tetap', 250000, '', '', true, 'Couple 1,5 Jam per pasangan', '', ''],
+    ['DES-C2', 'Promo Couple 4–12 Des', '2026-12-04', '2026-12-12', 'COUPLE2', 'harga_tetap', 280000, '', '', true, 'Couple 2 Jam per pasangan', '', ''],
+    ['SPESIAL-P1', 'Harga Spesial', '2026-12-11', '', 'PAKET1', 'harga_tetap', 90000, '', '', true, 'Harga di luar jam promo pagi', '', ''],
+    ['SPESIAL-P15', 'Harga Spesial', '2026-12-11', '', 'PAKET15', 'harga_tetap', 130000, '', '', true, 'Harga di luar jam promo pagi', '', ''],
+    ['SPESIAL-P2', 'Harga Spesial', '2026-12-11', '', 'PAKET2', 'harga_tetap', 150000, '', '', true, 'Harga di luar jam promo pagi', '', ''],
+    ['PAGI-P2', 'Promo Pagi 08.00–10.00 (Rp50rb/jam)', '2026-12-11', '', 'PAKET2', 'harga_tetap', 100000, '', '', true, 'Rp50.000/jam, minimal 2 jam. Jam mulai sesi 08:00–09:30', '08:00', '10:00'],
+    ['CONTOH-VCR', 'Voucher Pelanggan', '2026-12-01', '2027-01-31', 'SEMUA', 'nominal', 20000, 'PEGAL20', 20, false, 'Contoh voucher (aktifkan bila perlu)', '', ''],
   ],
   Harga: [
+    ['LULUR', 'Lulur Only', 'paket', 50000, 30, '', '', 'Lulur badan 30 menit', 0, true, ''],
     ['PAKET1', 'Paket 1 Jam', 'paket', 120000, 60, '', '', 'Cocok buat relaksasi cepat', 1, true, ''],
     ['PAKET15', 'Paket 1,5 Jam', 'paket', 150000, 90, '', '', 'Durasi pas, badan lebih puas', 2, true, ''],
     ['PAKET2', 'Paket 2 Jam', 'paket', 200000, 120, '', '', 'Sudah termasuk Totok Wajah + Kepala', 3, true, ''],
@@ -68,7 +73,7 @@ const DEFAULTS = {
   Libur: [],
   Testimoni: [], // isi dengan ulasan ASLI (salin dari Google Maps / chat pelanggan)
   Pengaturan: [
-    ['jam_buka', '09:00', 'Jam layanan mulai (HH:MM)'],
+    ['jam_buka', '08:00', 'Jam layanan mulai (HH:MM)'],
     ['jam_tutup', '21:00', 'Sesi harus selesai sebelum/tepat jam ini'],
     ['interval_slot_menit', 30, 'Jarak antar pilihan jam'],
     ['jeda_perjalanan_menit', 30, 'Buffer perjalanan sebelum & sesudah tiap pesanan'],
@@ -93,6 +98,7 @@ function onOpen() {
     .createMenu('Relaksasi')
     .addItem('Setup / perbaiki tab', 'setup')
     .addItem('Tambah layanan Couple & 1,5 Jam', 'migrasiLayananCouple')
+    .addItem('Update program: Promo Pagi, Lulur, buka 08:00', 'migrasiProgramPagi')
     .addToUi();
 }
 
@@ -108,7 +114,7 @@ function setup() {
         .setFontWeight('bold').setBackground('#0b2d6b').setFontColor('#ffffff');
       sh.setFrozenRows(1);
       // Kolom tanggal/jam disimpan sebagai teks agar tidak dikonversi otomatis oleh Sheets.
-      const textCols = { Pesanan: ['tanggal', 'jam', 'whatsapp'], Promo: ['mulai', 'selesai', 'kode_voucher'], Libur: ['tanggal', 'jam_mulai', 'jam_selesai'], Pengaturan: ['nilai'], Testimoni: ['tanggal'] }[name] || [];
+      const textCols = { Pesanan: ['tanggal', 'jam', 'whatsapp'], Promo: ['mulai', 'selesai', 'kode_voucher', 'jam_mulai', 'jam_selesai'], Libur: ['tanggal', 'jam_mulai', 'jam_selesai'], Pengaturan: ['nilai'], Testimoni: ['tanggal'] }[name] || [];
       textCols.forEach(function (col) {
         const idx = HEADERS[name].indexOf(col) + 1;
         sh.getRange(1, idx, sh.getMaxRows(), 1).setNumberFormat('@');
@@ -138,10 +144,45 @@ function migrasiLayananCouple() {
   const harga = ss.getSheetByName(SHEETS.HARGA);
   ensureColumns(harga, HEADERS.Harga);
   const promo = ss.getSheetByName(SHEETS.PROMO);
+  ensureColumns(promo, HEADERS.Promo);
   const added = []
     .concat(appendMissing(harga, 'kode', HEADERS.Harga, DEFAULTS.Harga))
     .concat(appendMissing(promo, 'id', HEADERS.Promo, DEFAULTS.Promo.filter(function (r) { return r[0] !== 'CONTOH-VCR'; })));
   console.log(added.length ? 'Ditambahkan: ' + added.join(', ') : 'Tidak ada yang perlu ditambahkan.');
+}
+
+/**
+ * Sekali jalan (Des 2026): program flyer baru.
+ * - Kolom Promo.jam_mulai / jam_selesai (promo berbatas jam)
+ * - Promo Pagi PAKET2 Rp100.000 (08:00–10:00) + Harga Spesial 90/130/150rb tanpa batas tanggal
+ * - Layanan Lulur Only 30 menit Rp50.000
+ * - jam_buka 09:00 → 08:00
+ * Aman dijalankan berulang.
+ */
+function migrasiProgramPagi() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  ensureColumns(ss.getSheetByName(SHEETS.PESANAN), HEADERS.Pesanan);
+  ensureColumns(ss.getSheetByName(SHEETS.HARGA), HEADERS.Harga);
+  const promo = ss.getSheetByName(SHEETS.PROMO);
+  ensureColumns(promo, HEADERS.Promo); // WAJIB sebelum menambah PAGI-P2, agar batas jamnya ikut tersimpan
+  const head = promo.getRange(1, 1, 1, promo.getLastColumn()).getValues()[0].map(function (h) { return String(h).trim(); });
+  ['jam_mulai', 'jam_selesai'].forEach(function (c) {
+    promo.getRange(1, head.indexOf(c) + 1, promo.getMaxRows(), 1).setNumberFormat('@'); // cegah konversi jadi Date
+  });
+  const added = []
+    .concat(appendMissing(ss.getSheetByName(SHEETS.HARGA), 'kode', HEADERS.Harga, DEFAULTS.Harga))
+    .concat(appendMissing(promo, 'id', HEADERS.Promo, DEFAULTS.Promo.filter(function (r) { return r[0] !== 'CONTOH-VCR'; })));
+
+  const set = ss.getSheetByName(SHEETS.PENGATURAN);
+  const rows = set.getRange(1, 1, set.getLastRow(), 2).getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]).trim() === 'jam_buka' && toTimeStr(rows[i][1]) === '09:00') {
+      set.getRange(i + 1, 2).setNumberFormat('@').setValue('08:00');
+      added.push('jam_buka=08:00');
+    }
+  }
+  clearConfigCache();
+  console.log(added.length ? 'Diperbarui: ' + added.join(', ') : 'Tidak ada yang perlu diperbarui.');
 }
 
 /** Tambah kolom header yang belum ada di ujung kanan. */
@@ -313,7 +354,7 @@ function apiBooking(b) {
 
   const paket = String(b.paket || '');
   const items = Array.isArray(b.items) ? b.items.map(String).slice(0, 20) : [];
-  const calc = hitungHarga(paket, items, harga, [], today, '', {}); // validasi paket & durasi dulu
+  const calc = hitungHarga(paket, items, harga, [], today, '', {}, jam); // validasi paket & durasi dulu
   if (calc.error) throw userError(calc.error);
 
   const start = toMin(jam);
@@ -345,7 +386,7 @@ function apiBooking(b) {
     }
 
     // Harga final SELALU dihitung ulang di server dari Sheet (abaikan total dari browser).
-    const final = hitungHarga(paket, items, harga, readPromo(), today, voucher, promoUsage(pesanan));
+    const final = hitungHarga(paket, items, harga, readPromo(), today, voucher, promoUsage(pesanan), jam);
     if (final.error) throw userError(final.error);
     if (voucher && (!final.promo || final.promo.kode_voucher !== voucher)) {
       // Voucher dimasukkan tapi tidak dipakai: bisa jadi tidak valid atau promo otomatis lebih besar.
@@ -410,7 +451,7 @@ function apiBooking(b) {
  * @return {{error?:string, durasi:number, normal:number, potongan:number, total:number,
  *           promo:Object|null, paketNama:string, itemNama:string[]}}
  */
-function hitungHarga(paket, items, harga, promos, today, voucher, usage) {
+function hitungHarga(paket, items, harga, promos, today, voucher, usage, jam) {
   const byKode = {};
   harga.forEach(function (h) { byKode[h.kode] = h; });
   let normal = 0, durasi = 0, paketNama = '', itemNama = [], wa = '';
@@ -430,7 +471,7 @@ function hitungHarga(paket, items, harga, promos, today, voucher, usage) {
 
   let best = null, bestCut = 0;
   promos.forEach(function (pr) {
-    if (!promoActiveOn(pr, today) || !quotaLeft(pr, usage)) return;
+    if (!promoActiveOn(pr, today) || !promoActiveAt(pr, jam) || !quotaLeft(pr, usage)) return;
     if (pr.kode_voucher && pr.kode_voucher !== voucher) return;
     if (!promoApplies(pr, paket)) return;
     const cut = potonganPromo(pr, normal);
@@ -454,6 +495,16 @@ function promoApplies(pr, paket) {
   return pr.berlaku_untuk.indexOf('SEMUA') !== -1 || pr.berlaku_untuk.indexOf(paket) !== -1;
 }
 
+/** Promo berbatas jam: jam mulai sesi harus di [jam_mulai, jam_selesai). */
+function promoActiveAt(pr, jam) {
+  if (!pr.jam_mulai && !pr.jam_selesai) return true;
+  if (!/^\d{2}:\d{2}$/.test(jam || '')) return false;
+  const m = toMin(jam);
+  if (pr.jam_mulai && m < toMin(pr.jam_mulai)) return false;
+  if (pr.jam_selesai && m >= toMin(pr.jam_selesai)) return false;
+  return true;
+}
+
 function promoActiveOn(pr, today) {
   if (!pr.aktif) return false;
   if (pr.mulai && today < pr.mulai) return false;
@@ -472,7 +523,7 @@ function promoUsage(pesanan) {
 }
 
 function publicPromo(pr) {
-  return { id: pr.id, nama: pr.nama, mulai: pr.mulai, selesai: pr.selesai, berlaku_untuk: pr.berlaku_untuk, tipe: pr.tipe, nilai: pr.nilai, keterangan: pr.keterangan, voucher: !!pr.kode_voucher };
+  return { id: pr.id, nama: pr.nama, mulai: pr.mulai, selesai: pr.selesai, berlaku_untuk: pr.berlaku_untuk, tipe: pr.tipe, nilai: pr.nilai, keterangan: pr.keterangan, jam_mulai: pr.jam_mulai, jam_selesai: pr.jam_selesai, voucher: !!pr.kode_voucher };
 }
 
 // ============================================================
@@ -549,6 +600,8 @@ function readPromo() {
         kuota: toNum(r.kuota),
         aktif: toBool(r.aktif),
         keterangan: String(r.keterangan || '').trim(),
+        jam_mulai: toTimeStr(r.jam_mulai),
+        jam_selesai: toTimeStr(r.jam_selesai),
       };
     });
 }
@@ -596,7 +649,7 @@ function readPengaturan() {
   DEFAULTS.Pengaturan.forEach(function (r) { raw[r[0]] = r[1]; });
   sheetObjects(SHEETS.PENGATURAN).forEach(function (r) { if (r.kunci) raw[String(r.kunci).trim()] = r.nilai; });
   return {
-    jam_buka: toTimeStr(raw.jam_buka) || '09:00',
+    jam_buka: toTimeStr(raw.jam_buka) || '08:00',
     jam_tutup: toTimeStr(raw.jam_tutup) || '21:00',
     interval_slot_menit: Math.max(15, toNum(raw.interval_slot_menit) || 30),
     jeda_perjalanan_menit: Math.max(0, toNum(raw.jeda_perjalanan_menit)),

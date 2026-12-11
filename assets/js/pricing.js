@@ -22,6 +22,18 @@
     return b.indexOf('SEMUA') !== -1 || b.indexOf(paket) !== -1;
   }
 
+  function toMin(hhmm) { var a = String(hhmm).split(':'); return Number(a[0]) * 60 + Number(a[1]); }
+
+  /** Promo berbatas jam (mis. promo pagi): jam mulai sesi harus di [jam_mulai, jam_selesai). Tanpa jam → tidak berlaku. */
+  function promoActiveAt(pr, jam) {
+    if (!pr.jam_mulai && !pr.jam_selesai) return true;
+    if (!/^\d{2}:\d{2}$/.test(jam || '')) return false;
+    var m = toMin(jam);
+    if (pr.jam_mulai && m < toMin(pr.jam_mulai)) return false;
+    if (pr.jam_selesai && m >= toMin(pr.jam_selesai)) return false;
+    return true;
+  }
+
   function promoActiveOn(pr, today) {
     if (pr.aktif === false) return false;
     if (pr.mulai && today < pr.mulai) return false;
@@ -30,13 +42,14 @@
   }
 
   /**
-   * @param {string} paket PAKET1 | PAKET2 | CUSTOM
+   * @param {string} paket kode paket / couple, atau CUSTOM
    * @param {string[]} items kode item untuk CUSTOM
    * @param {Object[]} harga
    * @param {Object[]} promos promo yang boleh dipakai (otomatis + voucher yang sudah divalidasi server)
    * @param {string} today YYYY-MM-DD (Asia/Jakarta)
+   * @param {string} [jam] HH:MM jam mulai sesi (untuk promo berbatas jam)
    */
-  function hitungHarga(paket, items, harga, promos, today) {
+  function hitungHarga(paket, items, harga, promos, today, jam) {
     var byKode = {};
     harga.forEach(function (h) { byKode[h.kode] = h; });
     var normal = 0, durasi = 0, paketNama = '', itemNama = [], wa = '';
@@ -54,7 +67,7 @@
 
     var best = null, bestCut = 0;
     (promos || []).forEach(function (pr) {
-      if (!promoActiveOn(pr, today) || !promoApplies(pr, paket)) return;
+      if (!promoActiveOn(pr, today) || !promoActiveAt(pr, jam) || !promoApplies(pr, paket)) return;
       var cut = potonganPromo(pr, normal);
       if (cut > bestCut) { best = pr; bestCut = cut; }
     });
@@ -65,5 +78,5 @@
     return 'Rp' + Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   }
 
-  global.Pricing = { hitungHarga: hitungHarga, potonganPromo: potonganPromo, promoActiveOn: promoActiveOn, promoApplies: promoApplies, rupiah: rupiah };
+  global.Pricing = { hitungHarga: hitungHarga, potonganPromo: potonganPromo, promoActiveOn: promoActiveOn, promoActiveAt: promoActiveAt, promoApplies: promoApplies, rupiah: rupiah };
 })(typeof window !== 'undefined' ? window : globalThis);

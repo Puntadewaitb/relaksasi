@@ -106,8 +106,22 @@
   function usablePromos() {
     return autoPromos().concat(state.voucherPromo ? [state.voucherPromo] : []);
   }
-  function calc(paket, itemCodes, promos) {
-    return P.hitungHarga(paket, itemCodes || [], state.harga, promos || usablePromos(), state.today);
+  function calc(paket, itemCodes, promos, jam) {
+    return P.hitungHarga(paket, itemCodes || [], state.harga, promos || usablePromos(), state.today, jam || '');
+  }
+  function isTimed(pr) { return !!(pr.jam_mulai || pr.jam_selesai); }
+  function timedPromos() { return autoPromos().filter(isTimed); }
+  function jamLabel(pr) { return (pr.jam_mulai || '').replace(':', '.') + '–' + (pr.jam_selesai || '').replace(':', '.'); }
+  /** Harga terbaik sebuah paket di dalam jendela promo jam (null bila tidak lebih murah dari harga biasa). */
+  function timedDeal(kode) {
+    var base = calc(kode, [], autoPromos());
+    var best = null;
+    timedPromos().forEach(function (pr) {
+      if (!P.promoApplies(pr, kode)) return;
+      var c = calc(kode, [], autoPromos(), pr.jam_mulai || '00:00');
+      if (c.promo && c.promo.id === pr.id && c.total < base.total && (!best || c.total < best.c.total)) best = { pr: pr, c: c };
+    });
+    return best;
   }
 
   // ---------------------------------------------------------------- render: static content
@@ -121,7 +135,11 @@
   function renderHero() {
     var promos = autoPromos();
     var pill = $('heroPromo');
-    if (promos.length) {
+    var timed = timedPromos();
+    if (timed.length) {
+      $('heroPromoText').textContent = 'Promo Spesial Jam ' + jamLabel(timed[0]) + ' WIB';
+      pill.hidden = false;
+    } else if (promos.length) {
       var names = promos.map(function (p) { return p.nama; }).filter(function (n, i, a) { return a.indexOf(n) === i; });
       var ends = promos.map(function (p) { return p.selesai; }).filter(Boolean).sort();
       $('heroPromoText').textContent = names.length === 1 ? names[0]
@@ -131,19 +149,27 @@
 
     var min = Infinity;
     pakets().forEach(function (p) { var c = calc(p.kode, [], promos); if (c.total < min) min = c.total; });
+    if (!isFinite(min)) min = Infinity;
     if (isFinite(min)) $('heroMulai').textContent = rp(min);
     renderCountdown();
   }
 
   function renderCountdown() {
     var el = $('heroCountdown');
-    var ends = autoPromos().filter(function (p) { return p.selesai; }).map(function (p) { return p.selesai; }).sort();
-    if (!ends.length) { el.hidden = true; return; }
+    var all = autoPromos().filter(function (p) { return !isTimed(p); });
+    // Hanya hitung mundur promo yang setelah berakhir benar-benar membuat harga naik (tidak ada promo lanjutan).
+    var ending = all.filter(function (p) {
+      return p.selesai && !all.some(function (q) {
+        return q !== p && (!q.selesai || q.selesai > p.selesai) && q.berlaku_untuk.some(function (k) { return p.berlaku_untuk.indexOf(k) !== -1; });
+      });
+    }).sort(function (a, b) { return a.selesai < b.selesai ? -1 : 1; });
+    if (!ending.length) { el.hidden = true; return; }
+    var ends = [ending[0].selesai];
     var end = new Date(ends[0] + 'T23:59:59+07:00').getTime();
     var diff = end - Date.now();
     if (diff <= 0) { el.hidden = true; return; }
     var d = Math.floor(diff / 864e5), hr = Math.floor(diff / 36e5) % 24, mn = Math.floor(diff / 6e4) % 60;
-    el.textContent = '⏰ Promo berakhir ' + (d > 0 ? 'dalam ' + d + ' hari ' + hr + ' jam' : 'hari ini — ' + hr + ' jam ' + mn + ' menit lagi') +
+    el.textContent = '⏰ ' + ending[0].nama.replace(/\s*\d+\s*[–-]\s*\d+\s*\w+$/, '') + ' berakhir ' + (d > 0 ? 'dalam ' + d + ' hari ' + hr + ' jam' : 'hari ini — ' + hr + ' jam ' + mn + ' menit lagi') +
       ' (s.d. ' + fmtShort(ends[0]) + ')';
     el.hidden = false;
   }
@@ -159,6 +185,7 @@
 
   function paketCard(p, opts) {
     var c = calc(p.kode, [], autoPromos());
+    var deal = timedDeal(p.kode);
     var featured = opts.featured;
     return h('article', { class: 'paket-card' + (featured ? ' featured' : '') + (opts.couple ? ' couple' : '') },
       h('h3', null, clockIcon(), p.nama),
@@ -167,12 +194,34 @@
       h('div', { class: 'paket-price' + (c.potongan ? '' : ' plain'), text: rp(c.total) }),
       opts.couple ? h('span', { class: 'paket-per', text: '/ pasangan' }) : null,
       c.promo ? h('p', { class: 'paket-promo-name', text: c.promo.nama + (c.promo.selesai ? ' · s.d. ' + fmtShort(c.promo.selesai) : '') }) : null,
+      deal ? h('p', { class: 'paket-timed' }, '⏰ Jam ' + jamLabel(deal.pr) + ': ', h('b', { text: rp(deal.c.total) })) : null,
       p.keterangan ? h('p', { class: 'paket-desc' + (featured && !opts.couple ? ' hl' : ''), text: p.keterangan }) : null,
       h('button', { type: 'button', class: 'btn btn-primary', text: 'Pilih ' + p.nama, onclick: function () { choosePaket(p.kode); } })
     );
   }
 
+  function renderPromoJam() {
+    var box = clear($('promoJam'));
+    var deals = [];
+    pakets().concat(couples()).forEach(function (p) { var d = timedDeal(p.kode); if (d) deals.push({ p: p, d: d }); });
+    box.hidden = !deals.length;
+    if (!deals.length) return;
+    var pr = deals[0].d.pr;
+    box.appendChild(h('div', { class: 'promo-jam-head' },
+      h('span', { class: 'promo-jam-tag', text: 'Promo Spesial' }),
+      h('strong', { text: 'Jam ' + jamLabel(pr) + ' WIB' })));
+    deals.forEach(function (x) {
+      box.appendChild(h('div', { class: 'promo-jam-row' },
+        h('span', { text: x.p.nama }),
+        h('s', { class: 'muted', text: rp(x.d.c.normal) }),
+        h('b', { text: rp(x.d.c.total) }),
+        h('button', { type: 'button', class: 'btn btn-primary btn-sm', text: 'Ambil', onclick: function () { choosePaket(x.p.kode); } })));
+    });
+    if (pr.keterangan) box.appendChild(h('p', { class: 'promo-jam-note', text: pr.keterangan }));
+  }
+
   function renderPaketCards() {
+    renderPromoJam();
     var grid = clear($('paketGrid'));
     var promos = autoPromos();
     var ps = pakets();
@@ -350,7 +399,7 @@
 
   function selectedPaket() { var r = document.querySelector('input[name=paket]:checked'); return r ? r.value : ''; }
   function selectedItems() { return Array.prototype.map.call(document.querySelectorAll('input[name=items]:checked'), function (x) { return x.value; }); }
-  function currentCalc() { return calc(selectedPaket(), selectedItems()); }
+  function currentCalc() { return calc(selectedPaket(), selectedItems(), null, $('jam').value); }
 
   function choosePaket(kode) {
     var r = document.querySelector('input[name=paket][value="' + kode + '"]');
@@ -396,12 +445,16 @@
     var dur = currentCalc().durasi || 60;
     var open = toMin(s.jam_buka), close = toMin(s.jam_tutup), step = s.interval_slot_menit;
     var earliest = t === jakartaToday() ? jakartaNowMin() + s.minimal_pesan_sebelum_menit : -1;
-    var avail = 0, taken = 0;
+    var avail = 0, taken = 0, promoSlots = 0;
+    var base = calc(selectedPaket(), selectedItems());
     sel.appendChild(h('option', { value: '', text: 'Pilih jam' }));
     for (var m = open; m + dur <= close; m += step) {
       if (m < earliest) continue;
       var clash = state.busy.some(function (iv) { return m < iv[1] && m + dur > iv[0]; });
-      var label = fromMin(m) + ' – ' + fromMin(m + dur) + (clash ? ' (terisi)' : '');
+      var cj = base.normal ? calc(selectedPaket(), selectedItems(), null, fromMin(m)) : null;
+      var promoHere = !clash && cj && cj.total < base.total;
+      if (promoHere) promoSlots++;
+      var label = fromMin(m) + ' – ' + fromMin(m + dur) + (clash ? ' (terisi)' : promoHere ? ' ⭐ promo ' + rp(cj.total) : '');
       sel.appendChild(h('option', { value: fromMin(m), text: label, disabled: clash, selected: !clash && fromMin(m) === prev }));
       if (clash) taken++; else avail++;
     }
@@ -409,7 +462,8 @@
       clear(sel).appendChild(h('option', { value: '', text: 'Tidak ada slot tersedia' }));
       hint.textContent = 'Slot di tanggal ini penuh / sudah lewat. Coba tanggal lain atau tanya via WhatsApp.';
     } else {
-      hint.textContent = 'Durasi ' + dur + ' menit · jam layanan ' + s.jam_buka + '–' + s.jam_tutup + (state.online && taken ? ' · ' + taken + ' slot terisi' : '');
+      hint.textContent = 'Durasi ' + dur + ' menit · jam layanan ' + s.jam_buka + '–' + s.jam_tutup + (state.online && taken ? ' · ' + taken + ' slot terisi' : '') +
+        (promoSlots ? ' · ⭐ = jam promo' : '');
     }
     updateSummary();
   }
