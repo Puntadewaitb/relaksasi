@@ -215,9 +215,9 @@
         h('span', { text: x.p.nama }),
         h('s', { class: 'muted', text: rp(x.d.c.normal) }),
         h('b', { text: rp(x.d.c.total) }),
-        h('button', { type: 'button', class: 'btn btn-primary btn-sm', text: 'Ambil', onclick: function () { choosePaket(x.p.kode); } })));
+        h('button', { type: 'button', class: 'btn btn-primary btn-sm', text: 'Ambil', onclick: function () { choosePaket(x.p.kode + '@' + x.d.pr.id); } })));
     });
-    if (pr.keterangan) box.appendChild(h('p', { class: 'promo-jam-note', text: pr.keterangan }));
+    box.appendChild(h('p', { class: 'promo-jam-note', text: (pr.keterangan ? pr.keterangan.replace(/\.?\s*Jam mulai sesi.*$/i, '') + '. ' : '') + 'Jam mulai sesi ' + slotRange(pr) + '.' }));
   }
 
   function renderPaketCards() {
@@ -343,14 +343,20 @@
   // ---------------------------------------------------------------- render: form
   function renderPaketRadios() {
     var wrap = clear($('paketRadios'));
-    var current = selectedPaket() || (pakets()[0] && pakets()[0].kode) || '';
+    var current = selectedRadio() || (pakets()[0] && pakets()[0].kode) || '';
     function opt(p) { return { kode: p.kode, nama: p.nama, sub: p.durasi_menit + ' menit', c: calc(p.kode) }; }
-    var groups = [{ label: 'Single (1 orang)', opts: pakets().map(opt) }];
+    var groups = [];
+    var deals = [];
+    pakets().concat(couples()).forEach(function (p) { var d = timedDeal(p.kode); if (d) deals.push({ p: p, d: d }); });
+    if (deals.length) groups.push({ label: '⭐ Promo Spesial (khusus jam promo)', promo: true, opts: deals.map(function (x) {
+      return { kode: x.p.kode + '@' + x.d.pr.id, nama: x.p.nama + ' · Promo', sub: 'Jam mulai ' + slotRange(x.d.pr), c: x.d.c };
+    }) });
+    groups.push({ label: 'Single (1 orang)', opts: pakets().map(opt) });
     if (couples().length) groups.push({ label: 'Couple (2 orang · harga per pasangan)', opts: couples().map(opt) });
     if (items().length) groups.push({ label: 'Custom (pilih bagian sendiri)', opts: [{ kode: 'CUSTOM', nama: 'Custom', sub: 'Pilih bagian', c: null }] });
     groups.forEach(function (g) {
       wrap.appendChild(h('span', { class: 'radio-group-label', text: g.label }));
-      var grid = h('div', { class: 'radio-cards' });
+      var grid = h('div', { class: 'radio-cards' + (g.promo ? ' promo' : '') });
       wrap.appendChild(grid);
       g.opts.forEach(function (o) { grid.appendChild(radioCard(o, current)); });
     });
@@ -397,7 +403,21 @@
     inp.max = addDays(state.today, state.pengaturan.maks_hari_ke_depan);
   }
 
-  function selectedPaket() { var r = document.querySelector('input[name=paket]:checked'); return r ? r.value : ''; }
+  function selectedRadio() { var r = document.querySelector('input[name=paket]:checked'); return r ? r.value : ''; }
+  /** Kode paket asli (tanpa akhiran @PROMO dari kotak promo). */
+  function selectedPaket() { return selectedRadio().split('@')[0]; }
+  /** Promo berbatas jam yang dipilih lewat kotak promo (null bila pilih paket biasa). */
+  function selectedTimedPromo() {
+    var id = selectedRadio().split('@')[1];
+    return id ? timedPromos().filter(function (p) { return p.id === id; })[0] || null : null;
+  }
+  /** Rentang jam mulai yang valid untuk promo, mis. "08:00–09:30". */
+  function slotRange(pr) {
+    var step = state.pengaturan.interval_slot_menit || 30;
+    var a = pr.jam_mulai || state.pengaturan.jam_buka;
+    var b = pr.jam_selesai ? fromMin(toMin(pr.jam_selesai) - step) : state.pengaturan.jam_tutup;
+    return a + '–' + b;
+  }
   function selectedItems() { return Array.prototype.map.call(document.querySelectorAll('input[name=items]:checked'), function (x) { return x.value; }); }
   function currentCalc() { return calc(selectedPaket(), selectedItems(), null, $('jam').value); }
 
@@ -446,10 +466,12 @@
     var open = toMin(s.jam_buka), close = toMin(s.jam_tutup), step = s.interval_slot_menit;
     var earliest = t === jakartaToday() ? jakartaNowMin() + s.minimal_pesan_sebelum_menit : -1;
     var avail = 0, taken = 0, promoSlots = 0;
+    var onlyPromo = selectedTimedPromo();
     var base = calc(selectedPaket(), selectedItems());
     sel.appendChild(h('option', { value: '', text: 'Pilih jam' }));
     for (var m = open; m + dur <= close; m += step) {
       if (m < earliest) continue;
+      if (onlyPromo && !P.promoActiveAt(onlyPromo, fromMin(m))) continue;
       var clash = state.busy.some(function (iv) { return m < iv[1] && m + dur > iv[0]; });
       var cj = base.normal ? calc(selectedPaket(), selectedItems(), null, fromMin(m)) : null;
       var promoHere = !clash && cj && cj.total < base.total;
@@ -459,11 +481,13 @@
       if (clash) taken++; else avail++;
     }
     if (!avail) {
-      clear(sel).appendChild(h('option', { value: '', text: 'Tidak ada slot tersedia' }));
-      hint.textContent = 'Slot di tanggal ini penuh / sudah lewat. Coba tanggal lain atau tanya via WhatsApp.';
+      clear(sel).appendChild(h('option', { value: '', text: onlyPromo ? 'Tidak ada jam promo tersedia' : 'Tidak ada slot tersedia' }));
+      hint.textContent = onlyPromo
+        ? 'Jam promo (' + slotRange(onlyPromo) + ') di tanggal ini sudah lewat / penuh. Pilih tanggal lain atau paket biasa.'
+        : 'Slot di tanggal ini penuh / sudah lewat. Coba tanggal lain atau tanya via WhatsApp.';
     } else {
       hint.textContent = 'Durasi ' + dur + ' menit · jam layanan ' + s.jam_buka + '–' + s.jam_tutup + (state.online && taken ? ' · ' + taken + ' slot terisi' : '') +
-        (promoSlots ? ' · ⭐ = jam promo' : '');
+        (onlyPromo ? ' · hanya jam promo ' + slotRange(onlyPromo) : promoSlots ? ' · ⭐ = jam promo' : '');
     }
     updateSummary();
   }

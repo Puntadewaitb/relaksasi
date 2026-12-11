@@ -300,3 +300,6 @@ details p { margin: 8px 0 0; color: var(--muted); }
   .promo-jam-row > span { grid-column: 1 / -1; font-weight: 600; }
   .promo-jam-row .btn { justify-self: end; }
 }
+
+.radio-cards.promo .radio-card span { border-color: #f3a6c6; background: #fff0f6; }
+.radio-cards.promo .radio-card input:checked + span { border-color: #d6336c; background: #ffe0ec; }
